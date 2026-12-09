@@ -64,6 +64,16 @@ print(json.dumps({'module_from_virtualenv': True, 'version': distribution.versio
                   'module_version': optimizer_lab.__version__, 'requires_dist': []}))
 """
 
+WINDOWS_SCRATCH_ACCESS = """
+import sys
+from pathlib import Path
+
+sys.path.insert(0, sys.argv[1])
+from optimizer_lab.database import _allow_windows_server_user
+
+_allow_windows_server_user(Path(sys.argv[2]))
+"""
+
 
 def archive_name(name: str, seen: dict[str, str]) -> PurePosixPath:
     path = PurePosixPath(name)
@@ -265,11 +275,15 @@ def main() -> None:
         # also keeps backend subdirectories independent of OS-level temporary-directory aliases.
         with tempfile.TemporaryDirectory(dir=output.parent, prefix=".pkg-") as temporary:
             scratch = Path(temporary).resolve()
+            source = scratch / "source"
+            extract_source(archive, source)
+            if os.name == "nt" and not args.offline_only:
+                # The native server drops administrator rights. Only the creating user gets access to the
+                # temporary verifier tree so the restricted token can use its working directory and TEMP.
+                run([sys.executable, "-I", "-c", WINDOWS_SCRATCH_ACCESS, source, scratch], cwd=output.parent, env=env)
             transient = scratch / "tmp"
             transient.mkdir()
             env.update({key: str(transient) for key in ("TEMP", "TMP", "TMPDIR")})
-            source = scratch / "source"
-            extract_source(archive, source)
             builder = make_venv(scratch / "build", env)
             wheels = scratch / "wheels"
             lock = source / LOCK
