@@ -1,0 +1,228 @@
+name: SQL optimizer verification
+
+on:
+  push:
+    branches: [main]
+    tags: [v0.1.0]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  native:
+    name: Native verification (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        if: runner.os == 'Linux'
+        with:
+          python-version: '3.13.18'
+          architecture: x64
+      - name: Provision native Windows Python
+        if: runner.os == 'Windows'
+        run: ./scripts/ci-python-windows.ps1 -ToolRoot "$env:RUNNER_TEMP"
+      - name: Provision native Ubuntu PostgreSQL
+        if: runner.os == 'Linux'
+        run: bash scripts/ci-postgres-linux.sh
+      - name: Provision native Windows PostgreSQL
+        if: runner.os == 'Windows'
+        run: ./scripts/ci-postgres-windows.ps1
+      - name: Run static and live checks from checkout in a clean virtual environment
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          $pythonHome = Join-Path $env:RUNNER_TEMP 'checkout-venv'
+          $evidence = Join-Path $env:RUNNER_TEMP 'evidence'
+          [void](New-Item -ItemType Directory -Path $evidence)
+          Get-ChildItem Env: | Where-Object Name -Like 'PG*' | ForEach-Object {
+            Remove-Item -LiteralPath ('Env:' + $_.Name)
+          }
+          foreach ($variable in @('PYTHONPATH', 'PYTHONHOME', 'PYTHONUSERBASE')) {
+            Remove-Item -LiteralPath "Env:$variable" -ErrorAction SilentlyContinue
+          }
+          python --version
+          python -m venv $pythonHome
+          $python = if ($IsWindows) {
+            Join-Path $pythonHome 'Scripts/python.exe'
+          } else {
+            Join-Path $pythonHome 'bin/python'
+          }
+          & $python -m pip --isolated install --disable-pip-version-check --only-binary=:all: --require-hashes -r scripts/ci-lint-requirements.txt
+          & $python -m ruff check --select E9,F optimizer_lab tests scripts
+          & $python -m pip check
+          $log = Join-Path $env:RUNNER_TEMP 'checkout-tests.log'
+          & $python scripts/verify.py --output (Join-Path $evidence 'benchmark-checkout') 2>&1 |
+            Tee-Object -FilePath $log
+          $summaries = @(Select-String -LiteralPath $log -Pattern '^Ran (\d+) tests in ')
+          if ($summaries.Count -ne 1) { throw 'Expected one actual checkout test count.' }
+          $count = [int]$summaries[0].Matches[0].Groups[1].Value
+          if ($count -lt 1) { throw 'No checkout tests ran.' }
+          $report = [ordered]@{
+            source_commit = (git rev-parse HEAD)
+            tests_passed = $count
+            tests_failed = 0
+            tests_skipped = 0
+          } | ConvertTo-Json
+          Set-Content -LiteralPath (Join-Path $evidence 'checkout-verification.json') -Value $report -Encoding utf8NoBOM
+      - name: Create exact-commit source ZIP, manifest and clean extraction
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          $commit = git rev-parse HEAD
+          if ($commit -ne $env:GITHUB_SHA) { throw 'Checkout does not match the workflow event commit.' }
+          python scripts/package_source.py --commit $commit --output "$env:RUNNER_TEMP/evidence/archive" --extract "$env:RUNNER_TEMP/candidate"
+      - name: Verify native checkout-independent software installs
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          Get-ChildItem Env: | Where-Object Name -Like 'PG*' | ForEach-Object {
+            Remove-Item -LiteralPath ('Env:' + $_.Name)
+          }
+          foreach ($variable in @('PYTHONPATH', 'PYTHONHOME', 'PYTHONUSERBASE')) {
+            Remove-Item -LiteralPath "Env:$variable" -ErrorAction SilentlyContinue
+          }
+          python "$env:RUNNER_TEMP/candidate/scripts/public_distribution.py" `
+            --source-zip "$env:RUNNER_TEMP/evidence/archive/sql-optimizer-lab-v0.1.0-source.zip" `
+            --output "$env:RUNNER_TEMP/evidence/distribution"
+      - name: Retain archive checksums, test evidence and distributions
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        with:
+          name: native-evidence-${{ matrix.os }}
+          path: ${{ runner.temp }}/evidence
+          if-no-files-found: error
+          retention-days: 30
+
+  compare-archives:
+    name: Cross-platform source checksum
+    runs-on: ubuntu-24.04
+    needs: native
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          pattern: native-evidence-*
+          path: native-evidence
+      - name: Compare and verify both source ZIPs and manifests
+        run: |
+          set -euo pipefail
+          diff -u native-evidence/native-evidence-{ubuntu-24.04,windows-2025}/archive/SHA256SUMS.txt
+          diff -u native-evidence/native-evidence-{ubuntu-24.04,windows-2025}/archive/SOURCE_MANIFEST.json
+          cmp native-evidence/native-evidence-{ubuntu-24.04,windows-2025}/archive/sql-optimizer-lab-v0.1.0-source.zip
+          for archive in native-evidence/*/archive/; do
+            (cd "$archive" && sha256sum --check SHA256SUMS.txt)
+          done
+
+  security:
+    name: Secret, dependency and license checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Scan public history and checkout
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/gitleaks_8.30.1_linux_x64.tar.gz"
+          curl --fail --location --show-error --silent --retry 3 \
+            https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz \
+            --output "$archive"
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  $archive" | sha256sum --check
+          tar -xf "$archive" -C "$RUNNER_TEMP" gitleaks
+          "$RUNNER_TEMP/gitleaks" version
+          "$RUNNER_TEMP/gitleaks" git --redact=100 --no-banner --log-opts='--all --full-history' .
+          "$RUNNER_TEMP/gitleaks" dir --redact=100 --no-banner .
+      - name: Verify PostgreSQL patch and license inventory
+        run: |
+          set -euo pipefail
+          curl --fail --show-error --silent --retry 3 https://www.postgresql.org/versions.json \
+            | jq --exit-status '.[] | select(.major == "18" and .supported and .latestMinor == "7")'
+          grep -Fx 'MIT License' LICENSE
+          test -s THIRD_PARTY_NOTICES.md
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: '3.13.18'
+          architecture: x64
+      - name: Query OSV for the pinned Python build and verification tools
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          import re
+          import sys
+          import tomllib
+          from datetime import UTC, datetime
+          from pathlib import Path
+          from urllib.request import Request, urlopen
+
+          project = tomllib.loads(Path("pyproject.toml").read_text(encoding="utf-8"))["project"]
+          if project.get("dependencies") or project.get("optional-dependencies"):
+              raise SystemExit("Update the advisory inventory for new runtime dependencies.")
+          lockfiles = ["requirements-build.txt", "scripts/ci-lint-requirements.txt"]
+          packages = set()
+          for path in lockfiles:
+              pins = re.findall(r"^([a-z0-9._-]+)==([a-z0-9.+_-]+)", Path(path).read_text(encoding="utf-8"),
+                                flags=re.I | re.M)
+              if not pins:
+                  raise SystemExit(f"No pinned dependencies found in {path}")
+              packages.update(pins)
+          queries = [{"package": {"name": name, "ecosystem": "PyPI"}, "version": version}
+                     for name, version in sorted(packages)]
+          url = "https://api.osv.dev/v1/querybatch"
+          request = Request(url, data=json.dumps({"queries": queries}).encode(),
+                            headers={"Content-Type": "application/json"})
+          with urlopen(request, timeout=30) as response:
+              results = json.load(response)["results"]
+          if len(results) != len(queries):
+              raise SystemExit("OSV returned an incomplete dependency advisory inventory.")
+          report = {
+              "endpoint": url,
+              "queried_at_utc": datetime.now(UTC).isoformat(),
+              "python": sys.version.split()[0],
+              "lockfiles": lockfiles,
+              "runtime_dependencies": [],
+              "queries": [{"query": query, "advisories": result.get("vulns", [])}
+                          for query, result in zip(queries, results, strict=True)],
+          }
+          evidence = Path(os.environ["RUNNER_TEMP"]) / "osv-verification.json"
+          evidence.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+          print(json.dumps(report, indent=2))
+          if any(result.get("vulns") for result in results):
+              raise SystemExit("OSV reported an advisory for a pinned dependency.")
+          PY
+      - name: Preserve the dependency advisory results
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        with:
+          name: security-evidence
+          path: ${{ runner.temp }}/osv-verification.json
+          if-no-files-found: error
+          retention-days: 30
+
+  required:
+    name: Public release verification
+    runs-on: ubuntu-24.04
+    needs: [native, compare-archives, security]
+    if: always()
+    timeout-minutes: 5
+    steps:
+      - name: Require success from all verification jobs
+        env:
+          NATIVE_RESULT: ${{ needs.native.result }}
+          SOURCE_RESULT: ${{ needs.compare-archives.result }}
+          SECURITY_RESULT: ${{ needs.security.result }}
+        run: |
+          set -euo pipefail
+          test "$NATIVE_RESULT" = success
+          test "$SOURCE_RESULT" = success
+          test "$SECURITY_RESULT" = success

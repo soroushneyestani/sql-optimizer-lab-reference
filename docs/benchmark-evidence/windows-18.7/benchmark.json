@@ -1,0 +1,3607 @@
+{
+  "schema_version": 1,
+  "application_version": "0.1.0",
+  "run_id": "f6f558b8f99543e7a38c4ef5b7021b3f",
+  "started_at_utc": "2026-12-09T16:55:03.346587+00:00",
+  "profile": "full",
+  "environment": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "architecture": "AMD64",
+    "processor": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+    "logical_cpu_count": 16,
+    "python": "3.13.18",
+    "database": {
+      "postgresql_major": 18,
+      "seed": 28121,
+      "scale": 1,
+      "host": "127.0.0.1",
+      "reader_role": "optimizer_reader",
+      "fixture_owner_role": "optimizer_owner",
+      "statement_timeout_ms": 5000,
+      "fixture_statement_timeout_ms": 45000,
+      "lock_timeout_ms": 2000,
+      "connect_timeout_seconds": 5,
+      "connection_count": 2,
+      "query_concurrency": 1,
+      "server_version": "18.7",
+      "server_version_num": 180007,
+      "client_driver": "libpq via Python ctypes",
+      "libpq_version_num": 180007,
+      "database": "optimizer_lab",
+      "authentication": "SCRAM-SHA-256 on loopback",
+      "planner_settings": {
+        "default_statistics_target": {
+          "value": "100",
+          "unit": null
+        },
+        "effective_cache_size": {
+          "value": "524288",
+          "unit": "8kB"
+        },
+        "hash_mem_multiplier": {
+          "value": "2",
+          "unit": null
+        },
+        "jit": {
+          "value": "off",
+          "unit": null
+        },
+        "max_parallel_workers_per_gather": {
+          "value": "2",
+          "unit": null
+        },
+        "random_page_cost": {
+          "value": "4",
+          "unit": null
+        },
+        "seq_page_cost": {
+          "value": "1",
+          "unit": null
+        },
+        "shared_buffers": {
+          "value": "4096",
+          "unit": "8kB"
+        },
+        "work_mem": {
+          "value": "4096",
+          "unit": "kB"
+        }
+      }
+    }
+  },
+  "measurement": {
+    "clock": "time.perf_counter_ns",
+    "clock_resolution_ns": 100,
+    "percentile": "nearest rank",
+    "concurrent_selects": 1,
+    "cache": "warm-ups per block, buffers and OS cache not flushed",
+    "latency": "client SELECT and full result retrieval and decoding over loopback"
+  },
+  "fixture": {
+    "seed": 28121,
+    "scale": 1,
+    "row_counts": {
+      "accounts": 2000,
+      "orders": 100000
+    },
+    "account_segment_counts": {
+      "specialty": 20,
+      "standard": 1780,
+      "wholesale": 200
+    },
+    "order_status_counts": {
+      "closed": 69933,
+      "open": 22066,
+      "returned": 4001,
+      "void": 4000
+    },
+    "orders_with_null_note": 25000,
+    "account_13_order_count": 1875,
+    "sha256": "f6c8c8e68abfbb4332164b20529aec55748ac13327a83cb8612be9e3ed0b2f34"
+  },
+  "workloads": [
+    {
+      "id": "order-lookup",
+      "description": "Find an order by a selective synthetic reference.",
+      "sql": "SELECT id, account_id, reference, status, amount_cents, placed_at, note\nFROM optimizer_data.orders\nWHERE reference = $1::text",
+      "parameters": [
+        "SYN-42017"
+      ],
+      "index_ddl": "CREATE INDEX orders_reference_idx ON optimizer_data.orders (reference)",
+      "ordered": false,
+      "index_catalog": {
+        "baseline": {
+          "name": "orders_reference_idx",
+          "enabled": false,
+          "bytes": 0,
+          "definition": null
+        },
+        "optimized": {
+          "name": "orders_reference_idx",
+          "enabled": true,
+          "bytes": 3162112,
+          "definition": "CREATE INDEX orders_reference_idx ON optimizer_data.orders USING btree (reference)"
+        }
+      },
+      "order": [
+        "baseline",
+        "optimized",
+        "optimized",
+        "baseline",
+        "optimized",
+        "baseline",
+        "baseline",
+        "optimized"
+      ],
+      "warmups_per_block": 4,
+      "repetitions_per_block": 10,
+      "failed_or_interrupted": null,
+      "planned_samples": 80,
+      "samples_not_attempted": 0,
+      "equivalent": true,
+      "reference_row_count": 1,
+      "reference_rows_sha256": "4ec0dd54b5df69b67825ffc46d626737ef7e5be0c4a397baa9249bb2bf30eb6b",
+      "stats": {
+        "baseline": {
+          "samples": 40,
+          "failures": {},
+          "p50_ns": 9570300,
+          "p95_ns": 10469600
+        },
+        "optimized": {
+          "samples": 40,
+          "failures": {},
+          "p50_ns": 285800,
+          "p95_ns": 330100
+        },
+        "change": {
+          "p50_ns": {
+            "optimized_minus_baseline_ns": -9284500,
+            "baseline_over_optimized": 33.486004198740375
+          },
+          "p95_ns": {
+            "optimized_minus_baseline_ns": -10139500,
+            "baseline_over_optimized": 31.71644956073917
+          }
+        }
+      },
+      "samples": [
+        {
+          "block": 1,
+          "variant": "baseline",
+          "iteration": 1,
+          "status": "ok",
+          "elapsed_ns": 11553000
+        },
+        {
+          "block": 1,
+          "variant": "baseline",
+          "iteration": 2,
+          "status": "ok",
+          "elapsed_ns": 9610900
+        },
+        {
+          "block": 1,
+          "variant": "baseline",
+          "iteration": 3,
+          "status": "ok",
+          "elapsed_ns": 9989200
+        },
+        {
+          "block": 1,
+          "variant": "baseline",
+          "iteration": 4,
+          "status": "ok",
+          "elapsed_ns": 10110900
+        },
+        {
+          "block": 1,
+          "variant": "baseline",
+          "iteration": 5,
+          "status": "ok",
+          "elapsed_ns": 9186000
+        },
+        {
+          "block": 1,
+          "variant": "baseline",
+          "iteration": 6,
+          "status": "ok",
+          "elapsed_ns": 9099400
+        },
+        {
+          "block": 1,
+          "variant": "baseline",
+          "iteration": 7,
+          "status": "ok",
+          "elapsed_ns": 9052600
+        },
+        {
+          "block": 1,
+          "variant": "baseline",
+          "iteration": 8,
+          "status": "ok",
+          "elapsed_ns": 9453400
+        },
+        {
+          "block": 1,
+          "variant": "baseline",
+          "iteration": 9,
+          "status": "ok",
+          "elapsed_ns": 9429800
+        },
+        {
+          "block": 1,
+          "variant": "baseline",
+          "iteration": 10,
+          "status": "ok",
+          "elapsed_ns": 9787600
+        },
+        {
+          "block": 2,
+          "variant": "optimized",
+          "iteration": 1,
+          "status": "ok",
+          "elapsed_ns": 330100
+        },
+        {
+          "block": 2,
+          "variant": "optimized",
+          "iteration": 2,
+          "status": "ok",
+          "elapsed_ns": 295200
+        },
+        {
+          "block": 2,
+          "variant": "optimized",
+          "iteration": 3,
+          "status": "ok",
+          "elapsed_ns": 296900
+        },
+        {
+          "block": 2,
+          "variant": "optimized",
+          "iteration": 4,
+          "status": "ok",
+          "elapsed_ns": 259700
+        },
+        {
+          "block": 2,
+          "variant": "optimized",
+          "iteration": 5,
+          "status": "ok",
+          "elapsed_ns": 299900
+        },
+        {
+          "block": 2,
+          "variant": "optimized",
+          "iteration": 6,
+          "status": "ok",
+          "elapsed_ns": 306300
+        },
+        {
+          "block": 2,
+          "variant": "optimized",
+          "iteration": 7,
+          "status": "ok",
+          "elapsed_ns": 289000
+        },
+        {
+          "block": 2,
+          "variant": "optimized",
+          "iteration": 8,
+          "status": "ok",
+          "elapsed_ns": 271800
+        },
+        {
+          "block": 2,
+          "variant": "optimized",
+          "iteration": 9,
+          "status": "ok",
+          "elapsed_ns": 252700
+        },
+        {
+          "block": 2,
+          "variant": "optimized",
+          "iteration": 10,
+          "status": "ok",
+          "elapsed_ns": 285800
+        },
+        {
+          "block": 3,
+          "variant": "optimized",
+          "iteration": 1,
+          "status": "ok",
+          "elapsed_ns": 296600
+        },
+        {
+          "block": 3,
+          "variant": "optimized",
+          "iteration": 2,
+          "status": "ok",
+          "elapsed_ns": 297600
+        },
+        {
+          "block": 3,
+          "variant": "optimized",
+          "iteration": 3,
+          "status": "ok",
+          "elapsed_ns": 274800
+        },
+        {
+          "block": 3,
+          "variant": "optimized",
+          "iteration": 4,
+          "status": "ok",
+          "elapsed_ns": 281700
+        },
+        {
+          "block": 3,
+          "variant": "optimized",
+          "iteration": 5,
+          "status": "ok",
+          "elapsed_ns": 267500
+        },
+        {
+          "block": 3,
+          "variant": "optimized",
+          "iteration": 6,
+          "status": "ok",
+          "elapsed_ns": 280400
+        },
+        {
+          "block": 3,
+          "variant": "optimized",
+          "iteration": 7,
+          "status": "ok",
+          "elapsed_ns": 286700
+        },
+        {
+          "block": 3,
+          "variant": "optimized",
+          "iteration": 8,
+          "status": "ok",
+          "elapsed_ns": 267500
+        },
+        {
+          "block": 3,
+          "variant": "optimized",
+          "iteration": 9,
+          "status": "ok",
+          "elapsed_ns": 298400
+        },
+        {
+          "block": 3,
+          "variant": "optimized",
+          "iteration": 10,
+          "status": "ok",
+          "elapsed_ns": 312500
+        },
+        {
+          "block": 4,
+          "variant": "baseline",
+          "iteration": 1,
+          "status": "ok",
+          "elapsed_ns": 10340400
+        },
+        {
+          "block": 4,
+          "variant": "baseline",
+          "iteration": 2,
+          "status": "ok",
+          "elapsed_ns": 9551600
+        },
+        {
+          "block": 4,
+          "variant": "baseline",
+          "iteration": 3,
+          "status": "ok",
+          "elapsed_ns": 9914100
+        },
+        {
+          "block": 4,
+          "variant": "baseline",
+          "iteration": 4,
+          "status": "ok",
+          "elapsed_ns": 9854600
+        },
+        {
+          "block": 4,
+          "variant": "baseline",
+          "iteration": 5,
+          "status": "ok",
+          "elapsed_ns": 9378500
+        },
+        {
+          "block": 4,
+          "variant": "baseline",
+          "iteration": 6,
+          "status": "ok",
+          "elapsed_ns": 10112000
+        },
+        {
+          "block": 4,
+          "variant": "baseline",
+          "iteration": 7,
+          "status": "ok",
+          "elapsed_ns": 10469600
+        },
+        {
+          "block": 4,
+          "variant": "baseline",
+          "iteration": 8,
+          "status": "ok",
+          "elapsed_ns": 9802800
+        },
+        {
+          "block": 4,
+          "variant": "baseline",
+          "iteration": 9,
+          "status": "ok",
+          "elapsed_ns": 9891200
+        },
+        {
+          "block": 4,
+          "variant": "baseline",
+          "iteration": 10,
+          "status": "ok",
+          "elapsed_ns": 9478400
+        },
+        {
+          "block": 5,
+          "variant": "optimized",
+          "iteration": 1,
+          "status": "ok",
+          "elapsed_ns": 250200
+        },
+        {
+          "block": 5,
+          "variant": "optimized",
+          "iteration": 2,
+          "status": "ok",
+          "elapsed_ns": 273500
+        },
+        {
+          "block": 5,
+          "variant": "optimized",
+          "iteration": 3,
+          "status": "ok",
+          "elapsed_ns": 264100
+        },
+        {
+          "block": 5,
+          "variant": "optimized",
+          "iteration": 4,
+          "status": "ok",
+          "elapsed_ns": 240600
+        },
+        {
+          "block": 5,
+          "variant": "optimized",
+          "iteration": 5,
+          "status": "ok",
+          "elapsed_ns": 250200
+        },
+        {
+          "block": 5,
+          "variant": "optimized",
+          "iteration": 6,
+          "status": "ok",
+          "elapsed_ns": 237000
+        },
+        {
+          "block": 5,
+          "variant": "optimized",
+          "iteration": 7,
+          "status": "ok",
+          "elapsed_ns": 244800
+        },
+        {
+          "block": 5,
+          "variant": "optimized",
+          "iteration": 8,
+          "status": "ok",
+          "elapsed_ns": 348200
+        },
+        {
+          "block": 5,
+          "variant": "optimized",
+          "iteration": 9,
+          "status": "ok",
+          "elapsed_ns": 317800
+        },
+        {
+          "block": 5,
+          "variant": "optimized",
+          "iteration": 10,
+          "status": "ok",
+          "elapsed_ns": 270400
+        },
+        {
+          "block": 6,
+          "variant": "baseline",
+          "iteration": 1,
+          "status": "ok",
+          "elapsed_ns": 9134000
+        },
+        {
+          "block": 6,
+          "variant": "baseline",
+          "iteration": 2,
+          "status": "ok",
+          "elapsed_ns": 10891900
+        },
+        {
+          "block": 6,
+          "variant": "baseline",
+          "iteration": 3,
+          "status": "ok",
+          "elapsed_ns": 9456900
+        },
+        {
+          "block": 6,
+          "variant": "baseline",
+          "iteration": 4,
+          "status": "ok",
+          "elapsed_ns": 10103100
+        },
+        {
+          "block": 6,
+          "variant": "baseline",
+          "iteration": 5,
+          "status": "ok",
+          "elapsed_ns": 8884400
+        },
+        {
+          "block": 6,
+          "variant": "baseline",
+          "iteration": 6,
+          "status": "ok",
+          "elapsed_ns": 9674400
+        },
+        {
+          "block": 6,
+          "variant": "baseline",
+          "iteration": 7,
+          "status": "ok",
+          "elapsed_ns": 9809200
+        },
+        {
+          "block": 6,
+          "variant": "baseline",
+          "iteration": 8,
+          "status": "ok",
+          "elapsed_ns": 9570300
+        },
+        {
+          "block": 6,
+          "variant": "baseline",
+          "iteration": 9,
+          "status": "ok",
+          "elapsed_ns": 10004300
+        },
+        {
+          "block": 6,
+          "variant": "baseline",
+          "iteration": 10,
+          "status": "ok",
+          "elapsed_ns": 9913400
+        },
+        {
+          "block": 7,
+          "variant": "baseline",
+          "iteration": 1,
+          "status": "ok",
+          "elapsed_ns": 9537000
+        },
+        {
+          "block": 7,
+          "variant": "baseline",
+          "iteration": 2,
+          "status": "ok",
+          "elapsed_ns": 9611400
+        },
+        {
+          "block": 7,
+          "variant": "baseline",
+          "iteration": 3,
+          "status": "ok",
+          "elapsed_ns": 9336200
+        },
+        {
+          "block": 7,
+          "variant": "baseline",
+          "iteration": 4,
+          "status": "ok",
+          "elapsed_ns": 9513000
+        },
+        {
+          "block": 7,
+          "variant": "baseline",
+          "iteration": 5,
+          "status": "ok",
+          "elapsed_ns": 8798300
+        },
+        {
+          "block": 7,
+          "variant": "baseline",
+          "iteration": 6,
+          "status": "ok",
+          "elapsed_ns": 10042500
+        },
+        {
+          "block": 7,
+          "variant": "baseline",
+          "iteration": 7,
+          "status": "ok",
+          "elapsed_ns": 9160400
+        },
+        {
+          "block": 7,
+          "variant": "baseline",
+          "iteration": 8,
+          "status": "ok",
+          "elapsed_ns": 9215700
+        },
+        {
+          "block": 7,
+          "variant": "baseline",
+          "iteration": 9,
+          "status": "ok",
+          "elapsed_ns": 9373700
+        },
+        {
+          "block": 7,
+          "variant": "baseline",
+          "iteration": 10,
+          "status": "ok",
+          "elapsed_ns": 9269200
+        },
+        {
+          "block": 8,
+          "variant": "optimized",
+          "iteration": 1,
+          "status": "ok",
+          "elapsed_ns": 341200
+        },
+        {
+          "block": 8,
+          "variant": "optimized",
+          "iteration": 2,
+          "status": "ok",
+          "elapsed_ns": 322400
+        },
+        {
+          "block": 8,
+          "variant": "optimized",
+          "iteration": 3,
+          "status": "ok",
+          "elapsed_ns": 302100
+        },
+        {
+          "block": 8,
+          "variant": "optimized",
+          "iteration": 4,
+          "status": "ok",
+          "elapsed_ns": 295000
+        },
+        {
+          "block": 8,
+          "variant": "optimized",
+          "iteration": 5,
+          "status": "ok",
+          "elapsed_ns": 310700
+        },
+        {
+          "block": 8,
+          "variant": "optimized",
+          "iteration": 6,
+          "status": "ok",
+          "elapsed_ns": 304000
+        },
+        {
+          "block": 8,
+          "variant": "optimized",
+          "iteration": 7,
+          "status": "ok",
+          "elapsed_ns": 283700
+        },
+        {
+          "block": 8,
+          "variant": "optimized",
+          "iteration": 8,
+          "status": "ok",
+          "elapsed_ns": 302200
+        },
+        {
+          "block": 8,
+          "variant": "optimized",
+          "iteration": 9,
+          "status": "ok",
+          "elapsed_ns": 281200
+        },
+        {
+          "block": 8,
+          "variant": "optimized",
+          "iteration": 10,
+          "status": "ok",
+          "elapsed_ns": 275800
+        }
+      ],
+      "plan_comparison": {
+        "structure_changed": true,
+        "observed_indexes": {
+          "baseline": [],
+          "optimized": [
+            "orders_reference_idx"
+          ],
+          "added": [
+            "orders_reference_idx"
+          ],
+          "removed": []
+        },
+        "executed_index_nodes": {
+          "baseline": [],
+          "optimized": [
+            "orders_reference_idx"
+          ],
+          "added": [
+            "orders_reference_idx"
+          ],
+          "removed": []
+        },
+        "node_changes": [
+          {
+            "node": {
+              "node_type": "Index Scan",
+              "relation_name": "orders",
+              "index_name": "orders_reference_idx",
+              "parent_relationship": null,
+              "subplan_name": null,
+              "join_type": null,
+              "strategy": null,
+              "partial_mode": null
+            },
+            "baseline_count": 0,
+            "optimized_count": 1
+          },
+          {
+            "node": {
+              "node_type": "Seq Scan",
+              "relation_name": "orders",
+              "index_name": null,
+              "parent_relationship": null,
+              "subplan_name": null,
+              "join_type": null,
+              "strategy": null,
+              "partial_mode": null
+            },
+            "baseline_count": 1,
+            "optimized_count": 0
+          }
+        ],
+        "edge_changes": [],
+        "root_metric_deltas": {
+          "estimated_total_cost": -2292.56,
+          "planning_ms": -0.038,
+          "execution_ms": -9.457,
+          "buffers_inclusive": {
+            "Shared Hit Blocks": -1047,
+            "Shared Read Blocks": 0,
+            "Shared Dirtied Blocks": 0,
+            "Shared Written Blocks": 0,
+            "Local Hit Blocks": 0,
+            "Local Read Blocks": 0,
+            "Local Dirtied Blocks": 0,
+            "Local Written Blocks": 0,
+            "Temp Read Blocks": 0,
+            "Temp Written Blocks": 0
+          }
+        }
+      },
+      "explain": {
+        "baseline": {
+          "raw": {
+            "file": "order-lookup-baseline.plan.json",
+            "bytes": 1477,
+            "sha256": "5e13d4c7194b21adf67237dd2f4733c5647d86e167944ae06dc37036da6418cf"
+          },
+          "normalized": {
+            "plan": {
+              "node_type": "Seq Scan",
+              "relation_name": "orders",
+              "index_name": null,
+              "parent_relationship": null,
+              "subplan_name": null,
+              "join_type": null,
+              "strategy": null,
+              "partial_mode": null,
+              "estimated_startup_cost": 0,
+              "estimated_total_cost": 2301,
+              "estimated_rows_per_loop": 1,
+              "actual_rows_per_loop": 1,
+              "actual_startup_ms_per_loop": 3.904,
+              "actual_total_ms_per_loop": 9.455,
+              "actual_loops": 1,
+              "approximate_actual_rows_all_loops": 1,
+              "rows_filtered_per_loop": 99999,
+              "cardinality": {
+                "state": "comparable",
+                "actual_over_estimated_ratio": 1.0
+              },
+              "buffers_inclusive": {
+                "Shared Hit Blocks": 1051,
+                "Shared Read Blocks": 0,
+                "Shared Dirtied Blocks": 0,
+                "Shared Written Blocks": 0,
+                "Local Hit Blocks": 0,
+                "Local Read Blocks": 0,
+                "Local Dirtied Blocks": 0,
+                "Local Written Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              "condition_fields": [
+                "Filter"
+              ],
+              "sort_key_count": 0,
+              "group_key_count": 0,
+              "sort_method": null,
+              "sort_space_type": null,
+              "parallel_aware": false,
+              "workers_planned": null,
+              "workers_launched": null,
+              "workers": [],
+              "children": []
+            },
+            "planning_ms": 0.087,
+            "execution_ms": 9.475,
+            "planning_buffers": {
+              "Shared Hit Blocks": 0,
+              "Shared Read Blocks": 0,
+              "Shared Dirtied Blocks": 0,
+              "Shared Written Blocks": 0,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Dirtied Blocks": 0,
+              "Local Written Blocks": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0
+            },
+            "diagnostics": [
+              {
+                "path": "root",
+                "code": "selective_sequential_scan",
+                "suggestion": "Many reported rows were filtered. Test a targeted index if the workload warrants it."
+              }
+            ]
+          }
+        },
+        "optimized": {
+          "raw": {
+            "file": "order-lookup-optimized.plan.json",
+            "bytes": 1586,
+            "sha256": "953cc023a0a1c381199195c327409bb2aa9934549794d4fd4969a8fa82c3e808"
+          },
+          "normalized": {
+            "plan": {
+              "node_type": "Index Scan",
+              "relation_name": "orders",
+              "index_name": "orders_reference_idx",
+              "parent_relationship": null,
+              "subplan_name": null,
+              "join_type": null,
+              "strategy": null,
+              "partial_mode": null,
+              "estimated_startup_cost": 0.42,
+              "estimated_total_cost": 8.44,
+              "estimated_rows_per_loop": 1,
+              "actual_rows_per_loop": 1,
+              "actual_startup_ms_per_loop": 0.009,
+              "actual_total_ms_per_loop": 0.009,
+              "actual_loops": 1,
+              "approximate_actual_rows_all_loops": 1,
+              "rows_filtered_per_loop": null,
+              "cardinality": {
+                "state": "comparable",
+                "actual_over_estimated_ratio": 1.0
+              },
+              "buffers_inclusive": {
+                "Shared Hit Blocks": 4,
+                "Shared Read Blocks": 0,
+                "Shared Dirtied Blocks": 0,
+                "Shared Written Blocks": 0,
+                "Local Hit Blocks": 0,
+                "Local Read Blocks": 0,
+                "Local Dirtied Blocks": 0,
+                "Local Written Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              "condition_fields": [
+                "Index Cond"
+              ],
+              "sort_key_count": 0,
+              "group_key_count": 0,
+              "sort_method": null,
+              "sort_space_type": null,
+              "parallel_aware": false,
+              "workers_planned": null,
+              "workers_launched": null,
+              "workers": [],
+              "children": []
+            },
+            "planning_ms": 0.049,
+            "execution_ms": 0.018,
+            "planning_buffers": {
+              "Shared Hit Blocks": 0,
+              "Shared Read Blocks": 0,
+              "Shared Dirtied Blocks": 0,
+              "Shared Written Blocks": 0,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Dirtied Blocks": 0,
+              "Local Written Blocks": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0
+            },
+            "diagnostics": []
+          }
+        }
+      }
+    },
+    {
+      "id": "segment-orders",
+      "description": "Aggregate returned orders for the small specialty account segment.",
+      "sql": "SELECT accounts.region, count(*) AS order_count, sum(orders.amount_cents) AS total_cents\nFROM optimizer_data.accounts AS accounts\nJOIN optimizer_data.orders AS orders ON orders.account_id = accounts.id\nWHERE accounts.segment = $1::text AND orders.status = $2::text\nGROUP BY accounts.region",
+      "parameters": [
+        "specialty",
+        "returned"
+      ],
+      "index_ddl": "CREATE INDEX orders_account_status_idx ON optimizer_data.orders (account_id, status) INCLUDE (amount_cents)",
+      "ordered": false,
+      "index_catalog": {
+        "baseline": {
+          "name": "orders_account_status_idx",
+          "enabled": false,
+          "bytes": 0,
+          "definition": null
+        },
+        "optimized": {
+          "name": "orders_account_status_idx",
+          "enabled": true,
+          "bytes": 3219456,
+          "definition": "CREATE INDEX orders_account_status_idx ON optimizer_data.orders USING btree (account_id, status) INCLUDE (amount_cents)"
+        }
+      },
+      "order": [
+        "baseline",
+        "optimized",
+        "optimized",
+        "baseline",
+        "optimized",
+        "baseline",
+        "baseline",
+        "optimized"
+      ],
+      "warmups_per_block": 4,
+      "repetitions_per_block": 10,
+      "failed_or_interrupted": null,
+      "planned_samples": 80,
+      "samples_not_attempted": 0,
+      "equivalent": true,
+      "reference_row_count": 4,
+      "reference_rows_sha256": "da7babc66573a99a3bc2502eb3bc1eca0053850f9c0888295d8dd4f181f6a413",
+      "stats": {
+        "baseline": {
+          "samples": 40,
+          "failures": {},
+          "p50_ns": 9309600,
+          "p95_ns": 9872400
+        },
+        "optimized": {
+          "samples": 40,
+          "failures": {},
+          "p50_ns": 708600,
+          "p95_ns": 828200
+        },
+        "change": {
+          "p50_ns": {
+            "optimized_minus_baseline_ns": -8601000,
+            "baseline_over_optimized": 13.138018628281118
+          },
+          "p95_ns": {
+            "optimized_minus_baseline_ns": -9044200,
+            "baseline_over_optimized": 11.92030910408114
+          }
+        }
+      },
+      "samples": [
+        {
+          "block": 1,
+          "variant": "baseline",
+          "iteration": 1,
+          "status": "ok",
+          "elapsed_ns": 9214200
+        },
+        {
+          "block": 1,
+          "variant": "baseline",
+          "iteration": 2,
+          "status": "ok",
+          "elapsed_ns": 10119200
+        },
+        {
+          "block": 1,
+          "variant": "baseline",
+          "iteration": 3,
+          "status": "ok",
+          "elapsed_ns": 9417800
+        },
+        {
+          "block": 1,
+          "variant": "baseline",
+          "iteration": 4,
+          "status": "ok",
+          "elapsed_ns": 9109800
+        },
+        {
+          "block": 1,
+          "variant": "baseline",
+          "iteration": 5,
+          "status": "ok",
+          "elapsed_ns": 9287000
+        },
+        {
+          "block": 1,
+          "variant": "baseline",
+          "iteration": 6,
+          "status": "ok",
+          "elapsed_ns": 9351900
+        },
+        {
+          "block": 1,
+          "variant": "baseline",
+          "iteration": 7,
+          "status": "ok",
+          "elapsed_ns": 9113800
+        },
+        {
+          "block": 1,
+          "variant": "baseline",
+          "iteration": 8,
+          "status": "ok",
+          "elapsed_ns": 9702900
+        },
+        {
+          "block": 1,
+          "variant": "baseline",
+          "iteration": 9,
+          "status": "ok",
+          "elapsed_ns": 9093000
+        },
+        {
+          "block": 1,
+          "variant": "baseline",
+          "iteration": 10,
+          "status": "ok",
+          "elapsed_ns": 9590900
+        },
+        {
+          "block": 2,
+          "variant": "optimized",
+          "iteration": 1,
+          "status": "ok",
+          "elapsed_ns": 760400
+        },
+        {
+          "block": 2,
+          "variant": "optimized",
+          "iteration": 2,
+          "status": "ok",
+          "elapsed_ns": 711500
+        },
+        {
+          "block": 2,
+          "variant": "optimized",
+          "iteration": 3,
+          "status": "ok",
+          "elapsed_ns": 697700
+        },
+        {
+          "block": 2,
+          "variant": "optimized",
+          "iteration": 4,
+          "status": "ok",
+          "elapsed_ns": 709100
+        },
+        {
+          "block": 2,
+          "variant": "optimized",
+          "iteration": 5,
+          "status": "ok",
+          "elapsed_ns": 828200
+        },
+        {
+          "block": 2,
+          "variant": "optimized",
+          "iteration": 6,
+          "status": "ok",
+          "elapsed_ns": 851300
+        },
+        {
+          "block": 2,
+          "variant": "optimized",
+          "iteration": 7,
+          "status": "ok",
+          "elapsed_ns": 777800
+        },
+        {
+          "block": 2,
+          "variant": "optimized",
+          "iteration": 8,
+          "status": "ok",
+          "elapsed_ns": 778200
+        },
+        {
+          "block": 2,
+          "variant": "optimized",
+          "iteration": 9,
+          "status": "ok",
+          "elapsed_ns": 727900
+        },
+        {
+          "block": 2,
+          "variant": "optimized",
+          "iteration": 10,
+          "status": "ok",
+          "elapsed_ns": 712000
+        },
+        {
+          "block": 3,
+          "variant": "optimized",
+          "iteration": 1,
+          "status": "ok",
+          "elapsed_ns": 700900
+        },
+        {
+          "block": 3,
+          "variant": "optimized",
+          "iteration": 2,
+          "status": "ok",
+          "elapsed_ns": 654900
+        },
+        {
+          "block": 3,
+          "variant": "optimized",
+          "iteration": 3,
+          "status": "ok",
+          "elapsed_ns": 656300
+        },
+        {
+          "block": 3,
+          "variant": "optimized",
+          "iteration": 4,
+          "status": "ok",
+          "elapsed_ns": 666200
+        },
+        {
+          "block": 3,
+          "variant": "optimized",
+          "iteration": 5,
+          "status": "ok",
+          "elapsed_ns": 708600
+        },
+        {
+          "block": 3,
+          "variant": "optimized",
+          "iteration": 6,
+          "status": "ok",
+          "elapsed_ns": 671500
+        },
+        {
+          "block": 3,
+          "variant": "optimized",
+          "iteration": 7,
+          "status": "ok",
+          "elapsed_ns": 654800
+        },
+        {
+          "block": 3,
+          "variant": "optimized",
+          "iteration": 8,
+          "status": "ok",
+          "elapsed_ns": 983200
+        },
+        {
+          "block": 3,
+          "variant": "optimized",
+          "iteration": 9,
+          "status": "ok",
+          "elapsed_ns": 769900
+        },
+        {
+          "block": 3,
+          "variant": "optimized",
+          "iteration": 10,
+          "status": "ok",
+          "elapsed_ns": 730100
+        },
+        {
+          "block": 4,
+          "variant": "baseline",
+          "iteration": 1,
+          "status": "ok",
+          "elapsed_ns": 9464900
+        },
+        {
+          "block": 4,
+          "variant": "baseline",
+          "iteration": 2,
+          "status": "ok",
+          "elapsed_ns": 9372400
+        },
+        {
+          "block": 4,
+          "variant": "baseline",
+          "iteration": 3,
+          "status": "ok",
+          "elapsed_ns": 8933700
+        },
+        {
+          "block": 4,
+          "variant": "baseline",
+          "iteration": 4,
+          "status": "ok",
+          "elapsed_ns": 9513500
+        },
+        {
+          "block": 4,
+          "variant": "baseline",
+          "iteration": 5,
+          "status": "ok",
+          "elapsed_ns": 9497000
+        },
+        {
+          "block": 4,
+          "variant": "baseline",
+          "iteration": 6,
+          "status": "ok",
+          "elapsed_ns": 9480000
+        },
+        {
+          "block": 4,
+          "variant": "baseline",
+          "iteration": 7,
+          "status": "ok",
+          "elapsed_ns": 9344100
+        },
+        {
+          "block": 4,
+          "variant": "baseline",
+          "iteration": 8,
+          "status": "ok",
+          "elapsed_ns": 8941700
+        },
+        {
+          "block": 4,
+          "variant": "baseline",
+          "iteration": 9,
+          "status": "ok",
+          "elapsed_ns": 8868700
+        },
+        {
+          "block": 4,
+          "variant": "baseline",
+          "iteration": 10,
+          "status": "ok",
+          "elapsed_ns": 8437400
+        },
+        {
+          "block": 5,
+          "variant": "optimized",
+          "iteration": 1,
+          "status": "ok",
+          "elapsed_ns": 749300
+        },
+        {
+          "block": 5,
+          "variant": "optimized",
+          "iteration": 2,
+          "status": "ok",
+          "elapsed_ns": 721300
+        },
+        {
+          "block": 5,
+          "variant": "optimized",
+          "iteration": 3,
+          "status": "ok",
+          "elapsed_ns": 768300
+        },
+        {
+          "block": 5,
+          "variant": "optimized",
+          "iteration": 4,
+          "status": "ok",
+          "elapsed_ns": 687300
+        },
+        {
+          "block": 5,
+          "variant": "optimized",
+          "iteration": 5,
+          "status": "ok",
+          "elapsed_ns": 689700
+        },
+        {
+          "block": 5,
+          "variant": "optimized",
+          "iteration": 6,
+          "status": "ok",
+          "elapsed_ns": 674400
+        },
+        {
+          "block": 5,
+          "variant": "optimized",
+          "iteration": 7,
+          "status": "ok",
+          "elapsed_ns": 675600
+        },
+        {
+          "block": 5,
+          "variant": "optimized",
+          "iteration": 8,
+          "status": "ok",
+          "elapsed_ns": 682200
+        },
+        {
+          "block": 5,
+          "variant": "optimized",
+          "iteration": 9,
+          "status": "ok",
+          "elapsed_ns": 664500
+        },
+        {
+          "block": 5,
+          "variant": "optimized",
+          "iteration": 10,
+          "status": "ok",
+          "elapsed_ns": 661200
+        },
+        {
+          "block": 6,
+          "variant": "baseline",
+          "iteration": 1,
+          "status": "ok",
+          "elapsed_ns": 9333200
+        },
+        {
+          "block": 6,
+          "variant": "baseline",
+          "iteration": 2,
+          "status": "ok",
+          "elapsed_ns": 9122100
+        },
+        {
+          "block": 6,
+          "variant": "baseline",
+          "iteration": 3,
+          "status": "ok",
+          "elapsed_ns": 9409100
+        },
+        {
+          "block": 6,
+          "variant": "baseline",
+          "iteration": 4,
+          "status": "ok",
+          "elapsed_ns": 9309600
+        },
+        {
+          "block": 6,
+          "variant": "baseline",
+          "iteration": 5,
+          "status": "ok",
+          "elapsed_ns": 9648100
+        },
+        {
+          "block": 6,
+          "variant": "baseline",
+          "iteration": 6,
+          "status": "ok",
+          "elapsed_ns": 9461700
+        },
+        {
+          "block": 6,
+          "variant": "baseline",
+          "iteration": 7,
+          "status": "ok",
+          "elapsed_ns": 10051700
+        },
+        {
+          "block": 6,
+          "variant": "baseline",
+          "iteration": 8,
+          "status": "ok",
+          "elapsed_ns": 9401700
+        },
+        {
+          "block": 6,
+          "variant": "baseline",
+          "iteration": 9,
+          "status": "ok",
+          "elapsed_ns": 9872400
+        },
+        {
+          "block": 6,
+          "variant": "baseline",
+          "iteration": 10,
+          "status": "ok",
+          "elapsed_ns": 9126100
+        },
+        {
+          "block": 7,
+          "variant": "baseline",
+          "iteration": 1,
+          "status": "ok",
+          "elapsed_ns": 8885600
+        },
+        {
+          "block": 7,
+          "variant": "baseline",
+          "iteration": 2,
+          "status": "ok",
+          "elapsed_ns": 9781000
+        },
+        {
+          "block": 7,
+          "variant": "baseline",
+          "iteration": 3,
+          "status": "ok",
+          "elapsed_ns": 9221400
+        },
+        {
+          "block": 7,
+          "variant": "baseline",
+          "iteration": 4,
+          "status": "ok",
+          "elapsed_ns": 9794600
+        },
+        {
+          "block": 7,
+          "variant": "baseline",
+          "iteration": 5,
+          "status": "ok",
+          "elapsed_ns": 9116700
+        },
+        {
+          "block": 7,
+          "variant": "baseline",
+          "iteration": 6,
+          "status": "ok",
+          "elapsed_ns": 8999900
+        },
+        {
+          "block": 7,
+          "variant": "baseline",
+          "iteration": 7,
+          "status": "ok",
+          "elapsed_ns": 8990100
+        },
+        {
+          "block": 7,
+          "variant": "baseline",
+          "iteration": 8,
+          "status": "ok",
+          "elapsed_ns": 9061800
+        },
+        {
+          "block": 7,
+          "variant": "baseline",
+          "iteration": 9,
+          "status": "ok",
+          "elapsed_ns": 9276900
+        },
+        {
+          "block": 7,
+          "variant": "baseline",
+          "iteration": 10,
+          "status": "ok",
+          "elapsed_ns": 8937100
+        },
+        {
+          "block": 8,
+          "variant": "optimized",
+          "iteration": 1,
+          "status": "ok",
+          "elapsed_ns": 743100
+        },
+        {
+          "block": 8,
+          "variant": "optimized",
+          "iteration": 2,
+          "status": "ok",
+          "elapsed_ns": 719700
+        },
+        {
+          "block": 8,
+          "variant": "optimized",
+          "iteration": 3,
+          "status": "ok",
+          "elapsed_ns": 736300
+        },
+        {
+          "block": 8,
+          "variant": "optimized",
+          "iteration": 4,
+          "status": "ok",
+          "elapsed_ns": 703300
+        },
+        {
+          "block": 8,
+          "variant": "optimized",
+          "iteration": 5,
+          "status": "ok",
+          "elapsed_ns": 763500
+        },
+        {
+          "block": 8,
+          "variant": "optimized",
+          "iteration": 6,
+          "status": "ok",
+          "elapsed_ns": 687800
+        },
+        {
+          "block": 8,
+          "variant": "optimized",
+          "iteration": 7,
+          "status": "ok",
+          "elapsed_ns": 720900
+        },
+        {
+          "block": 8,
+          "variant": "optimized",
+          "iteration": 8,
+          "status": "ok",
+          "elapsed_ns": 703100
+        },
+        {
+          "block": 8,
+          "variant": "optimized",
+          "iteration": 9,
+          "status": "ok",
+          "elapsed_ns": 688200
+        },
+        {
+          "block": 8,
+          "variant": "optimized",
+          "iteration": 10,
+          "status": "ok",
+          "elapsed_ns": 697100
+        }
+      ],
+      "plan_comparison": {
+        "structure_changed": true,
+        "observed_indexes": {
+          "baseline": [],
+          "optimized": [
+            "orders_account_status_idx"
+          ],
+          "added": [
+            "orders_account_status_idx"
+          ],
+          "removed": []
+        },
+        "executed_index_nodes": {
+          "baseline": [],
+          "optimized": [
+            "orders_account_status_idx"
+          ],
+          "added": [
+            "orders_account_status_idx"
+          ],
+          "removed": []
+        },
+        "node_changes": [
+          {
+            "node": {
+              "node_type": "Bitmap Heap Scan",
+              "relation_name": "orders",
+              "index_name": null,
+              "parent_relationship": "Inner",
+              "subplan_name": null,
+              "join_type": null,
+              "strategy": null,
+              "partial_mode": null
+            },
+            "baseline_count": 0,
+            "optimized_count": 1
+          },
+          {
+            "node": {
+              "node_type": "Bitmap Index Scan",
+              "relation_name": null,
+              "index_name": "orders_account_status_idx",
+              "parent_relationship": "Outer",
+              "subplan_name": null,
+              "join_type": null,
+              "strategy": null,
+              "partial_mode": null
+            },
+            "baseline_count": 0,
+            "optimized_count": 1
+          },
+          {
+            "node": {
+              "node_type": "Hash",
+              "relation_name": null,
+              "index_name": null,
+              "parent_relationship": "Inner",
+              "subplan_name": null,
+              "join_type": null,
+              "strategy": null,
+              "partial_mode": null
+            },
+            "baseline_count": 1,
+            "optimized_count": 0
+          },
+          {
+            "node": {
+              "node_type": "Hash Join",
+              "relation_name": null,
+              "index_name": null,
+              "parent_relationship": "Outer",
+              "subplan_name": null,
+              "join_type": "Inner",
+              "strategy": null,
+              "partial_mode": null
+            },
+            "baseline_count": 1,
+            "optimized_count": 0
+          },
+          {
+            "node": {
+              "node_type": "Nested Loop",
+              "relation_name": null,
+              "index_name": null,
+              "parent_relationship": "Outer",
+              "subplan_name": null,
+              "join_type": "Inner",
+              "strategy": null,
+              "partial_mode": null
+            },
+            "baseline_count": 0,
+            "optimized_count": 1
+          },
+          {
+            "node": {
+              "node_type": "Seq Scan",
+              "relation_name": "orders",
+              "index_name": null,
+              "parent_relationship": "Outer",
+              "subplan_name": null,
+              "join_type": null,
+              "strategy": null,
+              "partial_mode": null
+            },
+            "baseline_count": 1,
+            "optimized_count": 0
+          }
+        ],
+        "edge_changes": [
+          {
+            "parent": {
+              "node_type": "Bitmap Heap Scan",
+              "relation_name": "orders",
+              "index_name": null,
+              "parent_relationship": "Inner",
+              "subplan_name": null,
+              "join_type": null,
+              "strategy": null,
+              "partial_mode": null
+            },
+            "child": {
+              "node_type": "Bitmap Index Scan",
+              "relation_name": null,
+              "index_name": "orders_account_status_idx",
+              "parent_relationship": "Outer",
+              "subplan_name": null,
+              "join_type": null,
+              "strategy": null,
+              "partial_mode": null
+            },
+            "baseline_count": 0,
+            "optimized_count": 1
+          },
+          {
+            "parent": {
+              "node_type": "Hash",
+              "relation_name": null,
+              "index_name": null,
+              "parent_relationship": "Inner",
+              "subplan_name": null,
+              "join_type": null,
+              "strategy": null,
+              "partial_mode": null
+            },
+            "child": {
+              "node_type": "Seq Scan",
+              "relation_name": "accounts",
+              "index_name": null,
+              "parent_relationship": "Outer",
+              "subplan_name": null,
+              "join_type": null,
+              "strategy": null,
+              "partial_mode": null
+            },
+            "baseline_count": 1,
+            "optimized_count": 0
+          },
+          {
+            "parent": {
+              "node_type": "Hash Join",
+              "relation_name": null,
+              "index_name": null,
+              "parent_relationship": "Outer",
+              "subplan_name": null,
+              "join_type": "Inner",
+              "strategy": null,
+              "partial_mode": null
+            },
+            "child": {
+              "node_type": "Hash",
+              "relation_name": null,
+              "index_name": null,
+              "parent_relationship": "Inner",
+              "subplan_name": null,
+              "join_type": null,
+              "strategy": null,
+              "partial_mode": null
+            },
+            "baseline_count": 1,
+            "optimized_count": 0
+          },
+          {
+            "parent": {
+              "node_type": "Hash Join",
+              "relation_name": null,
+              "index_name": null,
+              "parent_relationship": "Outer",
+              "subplan_name": null,
+              "join_type": "Inner",
+              "strategy": null,
+              "partial_mode": null
+            },
+            "child": {
+              "node_type": "Seq Scan",
+              "relation_name": "orders",
+              "index_name": null,
+              "parent_relationship": "Outer",
+              "subplan_name": null,
+              "join_type": null,
+              "strategy": null,
+              "partial_mode": null
+            },
+            "baseline_count": 1,
+            "optimized_count": 0
+          },
+          {
+            "parent": {
+              "node_type": "Nested Loop",
+              "relation_name": null,
+              "index_name": null,
+              "parent_relationship": "Outer",
+              "subplan_name": null,
+              "join_type": "Inner",
+              "strategy": null,
+              "partial_mode": null
+            },
+            "child": {
+              "node_type": "Bitmap Heap Scan",
+              "relation_name": "orders",
+              "index_name": null,
+              "parent_relationship": "Inner",
+              "subplan_name": null,
+              "join_type": null,
+              "strategy": null,
+              "partial_mode": null
+            },
+            "baseline_count": 0,
+            "optimized_count": 1
+          },
+          {
+            "parent": {
+              "node_type": "Nested Loop",
+              "relation_name": null,
+              "index_name": null,
+              "parent_relationship": "Outer",
+              "subplan_name": null,
+              "join_type": "Inner",
+              "strategy": null,
+              "partial_mode": null
+            },
+            "child": {
+              "node_type": "Seq Scan",
+              "relation_name": "accounts",
+              "index_name": null,
+              "parent_relationship": "Outer",
+              "subplan_name": null,
+              "join_type": null,
+              "strategy": null,
+              "partial_mode": null
+            },
+            "baseline_count": 0,
+            "optimized_count": 1
+          },
+          {
+            "parent": {
+              "node_type": "Sort",
+              "relation_name": null,
+              "index_name": null,
+              "parent_relationship": "Outer",
+              "subplan_name": null,
+              "join_type": null,
+              "strategy": null,
+              "partial_mode": null
+            },
+            "child": {
+              "node_type": "Hash Join",
+              "relation_name": null,
+              "index_name": null,
+              "parent_relationship": "Outer",
+              "subplan_name": null,
+              "join_type": "Inner",
+              "strategy": null,
+              "partial_mode": null
+            },
+            "baseline_count": 1,
+            "optimized_count": 0
+          },
+          {
+            "parent": {
+              "node_type": "Sort",
+              "relation_name": null,
+              "index_name": null,
+              "parent_relationship": "Outer",
+              "subplan_name": null,
+              "join_type": null,
+              "strategy": null,
+              "partial_mode": null
+            },
+            "child": {
+              "node_type": "Nested Loop",
+              "relation_name": null,
+              "index_name": null,
+              "parent_relationship": "Outer",
+              "subplan_name": null,
+              "join_type": "Inner",
+              "strategy": null,
+              "partial_mode": null
+            },
+            "baseline_count": 0,
+            "optimized_count": 1
+          }
+        ],
+        "root_metric_deltas": {
+          "estimated_total_cost": -2067.19,
+          "planning_ms": -0.063,
+          "execution_ms": -8.271,
+          "buffers_inclusive": {
+            "Shared Hit Blocks": -971,
+            "Shared Read Blocks": 0,
+            "Shared Dirtied Blocks": 0,
+            "Shared Written Blocks": 0,
+            "Local Hit Blocks": 0,
+            "Local Read Blocks": 0,
+            "Local Dirtied Blocks": 0,
+            "Local Written Blocks": 0,
+            "Temp Read Blocks": 0,
+            "Temp Written Blocks": 0
+          }
+        }
+      },
+      "explain": {
+        "baseline": {
+          "raw": {
+            "file": "segment-orders-baseline.plan.json",
+            "bytes": 7811,
+            "sha256": "6bfb56446d4f82c2110ae55f8bd3c9443bd30969f3439c7e0b1573a77dde0c9c"
+          },
+          "normalized": {
+            "plan": {
+              "node_type": "Aggregate",
+              "relation_name": null,
+              "index_name": null,
+              "parent_relationship": null,
+              "subplan_name": null,
+              "join_type": null,
+              "strategy": "Sorted",
+              "partial_mode": "Simple",
+              "estimated_startup_cost": 2350.87,
+              "estimated_total_cost": 2351.31,
+              "estimated_rows_per_loop": 4,
+              "actual_rows_per_loop": 4,
+              "actual_startup_ms_per_loop": 8.548,
+              "actual_total_ms_per_loop": 8.553,
+              "actual_loops": 1,
+              "approximate_actual_rows_all_loops": 4,
+              "rows_filtered_per_loop": null,
+              "cardinality": {
+                "state": "comparable",
+                "actual_over_estimated_ratio": 1.0
+              },
+              "buffers_inclusive": {
+                "Shared Hit Blocks": 1064,
+                "Shared Read Blocks": 0,
+                "Shared Dirtied Blocks": 0,
+                "Shared Written Blocks": 0,
+                "Local Hit Blocks": 0,
+                "Local Read Blocks": 0,
+                "Local Dirtied Blocks": 0,
+                "Local Written Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              "condition_fields": [],
+              "sort_key_count": 0,
+              "group_key_count": 1,
+              "sort_method": null,
+              "sort_space_type": null,
+              "parallel_aware": false,
+              "workers_planned": null,
+              "workers_launched": null,
+              "workers": [],
+              "children": [
+                {
+                  "node_type": "Sort",
+                  "relation_name": null,
+                  "index_name": null,
+                  "parent_relationship": "Outer",
+                  "subplan_name": null,
+                  "join_type": null,
+                  "strategy": null,
+                  "partial_mode": null,
+                  "estimated_startup_cost": 2350.87,
+                  "estimated_total_cost": 2350.97,
+                  "estimated_rows_per_loop": 40,
+                  "actual_rows_per_loop": 20,
+                  "actual_startup_ms_per_loop": 8.54,
+                  "actual_total_ms_per_loop": 8.543,
+                  "actual_loops": 1,
+                  "approximate_actual_rows_all_loops": 20,
+                  "rows_filtered_per_loop": null,
+                  "cardinality": {
+                    "state": "comparable",
+                    "actual_over_estimated_ratio": 0.5
+                  },
+                  "buffers_inclusive": {
+                    "Shared Hit Blocks": 1064,
+                    "Shared Read Blocks": 0,
+                    "Shared Dirtied Blocks": 0,
+                    "Shared Written Blocks": 0,
+                    "Local Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Dirtied Blocks": 0,
+                    "Local Written Blocks": 0,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  "condition_fields": [],
+                  "sort_key_count": 1,
+                  "group_key_count": 0,
+                  "sort_method": "quicksort",
+                  "sort_space_type": "Memory",
+                  "parallel_aware": false,
+                  "workers_planned": null,
+                  "workers_launched": null,
+                  "workers": [],
+                  "children": [
+                    {
+                      "node_type": "Hash Join",
+                      "relation_name": null,
+                      "index_name": null,
+                      "parent_relationship": "Outer",
+                      "subplan_name": null,
+                      "join_type": "Inner",
+                      "strategy": null,
+                      "partial_mode": null,
+                      "estimated_startup_cost": 38.25,
+                      "estimated_total_cost": 2349.81,
+                      "estimated_rows_per_loop": 40,
+                      "actual_rows_per_loop": 20,
+                      "actual_startup_ms_per_loop": 0.204,
+                      "actual_total_ms_per_loop": 8.526,
+                      "actual_loops": 1,
+                      "approximate_actual_rows_all_loops": 20,
+                      "rows_filtered_per_loop": null,
+                      "cardinality": {
+                        "state": "comparable",
+                        "actual_over_estimated_ratio": 0.5
+                      },
+                      "buffers_inclusive": {
+                        "Shared Hit Blocks": 1064,
+                        "Shared Read Blocks": 0,
+                        "Shared Dirtied Blocks": 0,
+                        "Shared Written Blocks": 0,
+                        "Local Hit Blocks": 0,
+                        "Local Read Blocks": 0,
+                        "Local Dirtied Blocks": 0,
+                        "Local Written Blocks": 0,
+                        "Temp Read Blocks": 0,
+                        "Temp Written Blocks": 0
+                      },
+                      "condition_fields": [
+                        "Hash Cond"
+                      ],
+                      "sort_key_count": 0,
+                      "group_key_count": 0,
+                      "sort_method": null,
+                      "sort_space_type": null,
+                      "parallel_aware": false,
+                      "workers_planned": null,
+                      "workers_launched": null,
+                      "workers": [],
+                      "children": [
+                        {
+                          "node_type": "Seq Scan",
+                          "relation_name": "orders",
+                          "index_name": null,
+                          "parent_relationship": "Outer",
+                          "subplan_name": null,
+                          "join_type": null,
+                          "strategy": null,
+                          "partial_mode": null,
+                          "estimated_startup_cost": 0,
+                          "estimated_total_cost": 2301,
+                          "estimated_rows_per_loop": 4013,
+                          "actual_rows_per_loop": 4001,
+                          "actual_startup_ms_per_loop": 0.015,
+                          "actual_total_ms_per_loop": 8.143,
+                          "actual_loops": 1,
+                          "approximate_actual_rows_all_loops": 4001,
+                          "rows_filtered_per_loop": 95999,
+                          "cardinality": {
+                            "state": "comparable",
+                            "actual_over_estimated_ratio": 0.9970097184151507
+                          },
+                          "buffers_inclusive": {
+                            "Shared Hit Blocks": 1051,
+                            "Shared Read Blocks": 0,
+                            "Shared Dirtied Blocks": 0,
+                            "Shared Written Blocks": 0,
+                            "Local Hit Blocks": 0,
+                            "Local Read Blocks": 0,
+                            "Local Dirtied Blocks": 0,
+                            "Local Written Blocks": 0,
+                            "Temp Read Blocks": 0,
+                            "Temp Written Blocks": 0
+                          },
+                          "condition_fields": [
+                            "Filter"
+                          ],
+                          "sort_key_count": 0,
+                          "group_key_count": 0,
+                          "sort_method": null,
+                          "sort_space_type": null,
+                          "parallel_aware": false,
+                          "workers_planned": null,
+                          "workers_launched": null,
+                          "workers": [],
+                          "children": []
+                        },
+                        {
+                          "node_type": "Hash",
+                          "relation_name": null,
+                          "index_name": null,
+                          "parent_relationship": "Inner",
+                          "subplan_name": null,
+                          "join_type": null,
+                          "strategy": null,
+                          "partial_mode": null,
+                          "estimated_startup_cost": 38,
+                          "estimated_total_cost": 38,
+                          "estimated_rows_per_loop": 20,
+                          "actual_rows_per_loop": 20,
+                          "actual_startup_ms_per_loop": 0.143,
+                          "actual_total_ms_per_loop": 0.144,
+                          "actual_loops": 1,
+                          "approximate_actual_rows_all_loops": 20,
+                          "rows_filtered_per_loop": null,
+                          "cardinality": {
+                            "state": "comparable",
+                            "actual_over_estimated_ratio": 1.0
+                          },
+                          "buffers_inclusive": {
+                            "Shared Hit Blocks": 13,
+                            "Shared Read Blocks": 0,
+                            "Shared Dirtied Blocks": 0,
+                            "Shared Written Blocks": 0,
+                            "Local Hit Blocks": 0,
+                            "Local Read Blocks": 0,
+                            "Local Dirtied Blocks": 0,
+                            "Local Written Blocks": 0,
+                            "Temp Read Blocks": 0,
+                            "Temp Written Blocks": 0
+                          },
+                          "condition_fields": [],
+                          "sort_key_count": 0,
+                          "group_key_count": 0,
+                          "sort_method": null,
+                          "sort_space_type": null,
+                          "parallel_aware": false,
+                          "workers_planned": null,
+                          "workers_launched": null,
+                          "workers": [],
+                          "children": [
+                            {
+                              "node_type": "Seq Scan",
+                              "relation_name": "accounts",
+                              "index_name": null,
+                              "parent_relationship": "Outer",
+                              "subplan_name": null,
+                              "join_type": null,
+                              "strategy": null,
+                              "partial_mode": null,
+                              "estimated_startup_cost": 0,
+                              "estimated_total_cost": 38,
+                              "estimated_rows_per_loop": 20,
+                              "actual_rows_per_loop": 20,
+                              "actual_startup_ms_per_loop": 0.013,
+                              "actual_total_ms_per_loop": 0.137,
+                              "actual_loops": 1,
+                              "approximate_actual_rows_all_loops": 20,
+                              "rows_filtered_per_loop": 1980,
+                              "cardinality": {
+                                "state": "comparable",
+                                "actual_over_estimated_ratio": 1.0
+                              },
+                              "buffers_inclusive": {
+                                "Shared Hit Blocks": 13,
+                                "Shared Read Blocks": 0,
+                                "Shared Dirtied Blocks": 0,
+                                "Shared Written Blocks": 0,
+                                "Local Hit Blocks": 0,
+                                "Local Read Blocks": 0,
+                                "Local Dirtied Blocks": 0,
+                                "Local Written Blocks": 0,
+                                "Temp Read Blocks": 0,
+                                "Temp Written Blocks": 0
+                              },
+                              "condition_fields": [
+                                "Filter"
+                              ],
+                              "sort_key_count": 0,
+                              "group_key_count": 0,
+                              "sort_method": null,
+                              "sort_space_type": null,
+                              "parallel_aware": false,
+                              "workers_planned": null,
+                              "workers_launched": null,
+                              "workers": [],
+                              "children": []
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "planning_ms": 0.22,
+            "execution_ms": 8.59,
+            "planning_buffers": {
+              "Shared Hit Blocks": 6,
+              "Shared Read Blocks": 0,
+              "Shared Dirtied Blocks": 0,
+              "Shared Written Blocks": 0,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Dirtied Blocks": 0,
+              "Local Written Blocks": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0
+            },
+            "diagnostics": [
+              {
+                "path": "root.0.0.0",
+                "code": "selective_sequential_scan",
+                "suggestion": "Many reported rows were filtered. Test a targeted index if the workload warrants it."
+              }
+            ]
+          }
+        },
+        "optimized": {
+          "raw": {
+            "file": "segment-orders-optimized.plan.json",
+            "bytes": 7823,
+            "sha256": "22c3bbdbe9c285ba92e6fc46fbb3f9c356258d9e8193fdddc9630b59be0be7a2"
+          },
+          "normalized": {
+            "plan": {
+              "node_type": "Aggregate",
+              "relation_name": null,
+              "index_name": null,
+              "parent_relationship": null,
+              "subplan_name": null,
+              "join_type": null,
+              "strategy": "Sorted",
+              "partial_mode": "Simple",
+              "estimated_startup_cost": 283.66,
+              "estimated_total_cost": 284.12,
+              "estimated_rows_per_loop": 4,
+              "actual_rows_per_loop": 4,
+              "actual_startup_ms_per_loop": 0.296,
+              "actual_total_ms_per_loop": 0.299,
+              "actual_loops": 1,
+              "approximate_actual_rows_all_loops": 4,
+              "rows_filtered_per_loop": null,
+              "cardinality": {
+                "state": "comparable",
+                "actual_over_estimated_ratio": 1.0
+              },
+              "buffers_inclusive": {
+                "Shared Hit Blocks": 93,
+                "Shared Read Blocks": 0,
+                "Shared Dirtied Blocks": 0,
+                "Shared Written Blocks": 0,
+                "Local Hit Blocks": 0,
+                "Local Read Blocks": 0,
+                "Local Dirtied Blocks": 0,
+                "Local Written Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              "condition_fields": [],
+              "sort_key_count": 0,
+              "group_key_count": 1,
+              "sort_method": null,
+              "sort_space_type": null,
+              "parallel_aware": false,
+              "workers_planned": null,
+              "workers_launched": null,
+              "workers": [],
+              "children": [
+                {
+                  "node_type": "Sort",
+                  "relation_name": null,
+                  "index_name": null,
+                  "parent_relationship": "Outer",
+                  "subplan_name": null,
+                  "join_type": null,
+                  "strategy": null,
+                  "partial_mode": null,
+                  "estimated_startup_cost": 283.66,
+                  "estimated_total_cost": 283.76,
+                  "estimated_rows_per_loop": 42,
+                  "actual_rows_per_loop": 20,
+                  "actual_startup_ms_per_loop": 0.292,
+                  "actual_total_ms_per_loop": 0.293,
+                  "actual_loops": 1,
+                  "approximate_actual_rows_all_loops": 20,
+                  "rows_filtered_per_loop": null,
+                  "cardinality": {
+                    "state": "comparable",
+                    "actual_over_estimated_ratio": 0.47619047619047616
+                  },
+                  "buffers_inclusive": {
+                    "Shared Hit Blocks": 93,
+                    "Shared Read Blocks": 0,
+                    "Shared Dirtied Blocks": 0,
+                    "Shared Written Blocks": 0,
+                    "Local Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Dirtied Blocks": 0,
+                    "Local Written Blocks": 0,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  "condition_fields": [],
+                  "sort_key_count": 1,
+                  "group_key_count": 0,
+                  "sort_method": "quicksort",
+                  "sort_space_type": "Memory",
+                  "parallel_aware": false,
+                  "workers_planned": null,
+                  "workers_launched": null,
+                  "workers": [],
+                  "children": [
+                    {
+                      "node_type": "Nested Loop",
+                      "relation_name": null,
+                      "index_name": null,
+                      "parent_relationship": "Outer",
+                      "subplan_name": null,
+                      "join_type": "Inner",
+                      "strategy": null,
+                      "partial_mode": null,
+                      "estimated_startup_cost": 4.44,
+                      "estimated_total_cost": 282.53,
+                      "estimated_rows_per_loop": 42,
+                      "actual_rows_per_loop": 20,
+                      "actual_startup_ms_per_loop": 0.03,
+                      "actual_total_ms_per_loop": 0.282,
+                      "actual_loops": 1,
+                      "approximate_actual_rows_all_loops": 20,
+                      "rows_filtered_per_loop": null,
+                      "cardinality": {
+                        "state": "comparable",
+                        "actual_over_estimated_ratio": 0.47619047619047616
+                      },
+                      "buffers_inclusive": {
+                        "Shared Hit Blocks": 93,
+                        "Shared Read Blocks": 0,
+                        "Shared Dirtied Blocks": 0,
+                        "Shared Written Blocks": 0,
+                        "Local Hit Blocks": 0,
+                        "Local Read Blocks": 0,
+                        "Local Dirtied Blocks": 0,
+                        "Local Written Blocks": 0,
+                        "Temp Read Blocks": 0,
+                        "Temp Written Blocks": 0
+                      },
+                      "condition_fields": [],
+                      "sort_key_count": 0,
+                      "group_key_count": 0,
+                      "sort_method": null,
+                      "sort_space_type": null,
+                      "parallel_aware": false,
+                      "workers_planned": null,
+                      "workers_launched": null,
+                      "workers": [],
+                      "children": [
+                        {
+                          "node_type": "Seq Scan",
+                          "relation_name": "accounts",
+                          "index_name": null,
+                          "parent_relationship": "Outer",
+                          "subplan_name": null,
+                          "join_type": null,
+                          "strategy": null,
+                          "partial_mode": null,
+                          "estimated_startup_cost": 0,
+                          "estimated_total_cost": 38,
+                          "estimated_rows_per_loop": 20,
+                          "actual_rows_per_loop": 20,
+                          "actual_startup_ms_per_loop": 0.015,
+                          "actual_total_ms_per_loop": 0.131,
+                          "actual_loops": 1,
+                          "approximate_actual_rows_all_loops": 20,
+                          "rows_filtered_per_loop": 1980,
+                          "cardinality": {
+                            "state": "comparable",
+                            "actual_over_estimated_ratio": 1.0
+                          },
+                          "buffers_inclusive": {
+                            "Shared Hit Blocks": 13,
+                            "Shared Read Blocks": 0,
+                            "Shared Dirtied Blocks": 0,
+                            "Shared Written Blocks": 0,
+                            "Local Hit Blocks": 0,
+                            "Local Read Blocks": 0,
+                            "Local Dirtied Blocks": 0,
+                            "Local Written Blocks": 0,
+                            "Temp Read Blocks": 0,
+                            "Temp Written Blocks": 0
+                          },
+                          "condition_fields": [
+                            "Filter"
+                          ],
+                          "sort_key_count": 0,
+                          "group_key_count": 0,
+                          "sort_method": null,
+                          "sort_space_type": null,
+                          "parallel_aware": false,
+                          "workers_planned": null,
+                          "workers_launched": null,
+                          "workers": [],
+                          "children": []
+                        },
+                        {
+                          "node_type": "Bitmap Heap Scan",
+                          "relation_name": "orders",
+                          "index_name": null,
+                          "parent_relationship": "Inner",
+                          "subplan_name": null,
+                          "join_type": null,
+                          "strategy": null,
+                          "partial_mode": null,
+                          "estimated_startup_cost": 4.44,
+                          "estimated_total_cost": 12.21,
+                          "estimated_rows_per_loop": 2,
+                          "actual_rows_per_loop": 1,
+                          "actual_startup_ms_per_loop": 0.004,
+                          "actual_total_ms_per_loop": 0.004,
+                          "actual_loops": 20,
+                          "approximate_actual_rows_all_loops": 20,
+                          "rows_filtered_per_loop": null,
+                          "cardinality": {
+                            "state": "comparable",
+                            "actual_over_estimated_ratio": 0.5
+                          },
+                          "buffers_inclusive": {
+                            "Shared Hit Blocks": 80,
+                            "Shared Read Blocks": 0,
+                            "Shared Dirtied Blocks": 0,
+                            "Shared Written Blocks": 0,
+                            "Local Hit Blocks": 0,
+                            "Local Read Blocks": 0,
+                            "Local Dirtied Blocks": 0,
+                            "Local Written Blocks": 0,
+                            "Temp Read Blocks": 0,
+                            "Temp Written Blocks": 0
+                          },
+                          "condition_fields": [
+                            "Recheck Cond"
+                          ],
+                          "sort_key_count": 0,
+                          "group_key_count": 0,
+                          "sort_method": null,
+                          "sort_space_type": null,
+                          "parallel_aware": false,
+                          "workers_planned": null,
+                          "workers_launched": null,
+                          "workers": [],
+                          "children": [
+                            {
+                              "node_type": "Bitmap Index Scan",
+                              "relation_name": null,
+                              "index_name": "orders_account_status_idx",
+                              "parent_relationship": "Outer",
+                              "subplan_name": null,
+                              "join_type": null,
+                              "strategy": null,
+                              "partial_mode": null,
+                              "estimated_startup_cost": 0,
+                              "estimated_total_cost": 4.44,
+                              "estimated_rows_per_loop": 2,
+                              "actual_rows_per_loop": 1,
+                              "actual_startup_ms_per_loop": 0.002,
+                              "actual_total_ms_per_loop": 0.002,
+                              "actual_loops": 20,
+                              "approximate_actual_rows_all_loops": 20,
+                              "rows_filtered_per_loop": null,
+                              "cardinality": {
+                                "state": "comparable",
+                                "actual_over_estimated_ratio": 0.5
+                              },
+                              "buffers_inclusive": {
+                                "Shared Hit Blocks": 60,
+                                "Shared Read Blocks": 0,
+                                "Shared Dirtied Blocks": 0,
+                                "Shared Written Blocks": 0,
+                                "Local Hit Blocks": 0,
+                                "Local Read Blocks": 0,
+                                "Local Dirtied Blocks": 0,
+                                "Local Written Blocks": 0,
+                                "Temp Read Blocks": 0,
+                                "Temp Written Blocks": 0
+                              },
+                              "condition_fields": [
+                                "Index Cond"
+                              ],
+                              "sort_key_count": 0,
+                              "group_key_count": 0,
+                              "sort_method": null,
+                              "sort_space_type": null,
+                              "parallel_aware": false,
+                              "workers_planned": null,
+                              "workers_launched": null,
+                              "workers": [],
+                              "children": []
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "planning_ms": 0.157,
+            "execution_ms": 0.319,
+            "planning_buffers": {
+              "Shared Hit Blocks": 14,
+              "Shared Read Blocks": 0,
+              "Shared Dirtied Blocks": 0,
+              "Shared Written Blocks": 0,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Dirtied Blocks": 0,
+              "Local Written Blocks": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0
+            },
+            "diagnostics": []
+          }
+        }
+      }
+    },
+    {
+      "id": "recent-orders",
+      "description": "Read a stable page of recent orders for a skewed high-volume account.",
+      "sql": "SELECT id, placed_at, status, amount_cents, note\nFROM optimizer_data.orders\nWHERE account_id = $1::integer\nORDER BY placed_at DESC, id DESC\nLIMIT $2::integer OFFSET $3::integer",
+      "parameters": [
+        13,
+        30,
+        10
+      ],
+      "index_ddl": "CREATE INDEX orders_account_recent_idx ON optimizer_data.orders (account_id, placed_at DESC, id DESC)",
+      "ordered": true,
+      "index_catalog": {
+        "baseline": {
+          "name": "orders_account_recent_idx",
+          "enabled": false,
+          "bytes": 0,
+          "definition": null
+        },
+        "optimized": {
+          "name": "orders_account_recent_idx",
+          "enabled": true,
+          "bytes": 4079616,
+          "definition": "CREATE INDEX orders_account_recent_idx ON optimizer_data.orders USING btree (account_id, placed_at DESC, id DESC)"
+        }
+      },
+      "order": [
+        "baseline",
+        "optimized",
+        "optimized",
+        "baseline",
+        "optimized",
+        "baseline",
+        "baseline",
+        "optimized"
+      ],
+      "warmups_per_block": 4,
+      "repetitions_per_block": 10,
+      "failed_or_interrupted": null,
+      "planned_samples": 80,
+      "samples_not_attempted": 0,
+      "equivalent": true,
+      "reference_row_count": 30,
+      "reference_rows_sha256": "235acf4e38024cb5e12b183a114a59a3ba0eba332fd9272cc97c9238aa5fcfd7",
+      "stats": {
+        "baseline": {
+          "samples": 40,
+          "failures": {},
+          "p50_ns": 8659500,
+          "p95_ns": 9510400
+        },
+        "optimized": {
+          "samples": 40,
+          "failures": {},
+          "p50_ns": 630200,
+          "p95_ns": 823500
+        },
+        "change": {
+          "p50_ns": {
+            "optimized_minus_baseline_ns": -8029300,
+            "baseline_over_optimized": 13.74087591240876
+          },
+          "p95_ns": {
+            "optimized_minus_baseline_ns": -8686900,
+            "baseline_over_optimized": 11.548755312689739
+          }
+        }
+      },
+      "samples": [
+        {
+          "block": 1,
+          "variant": "baseline",
+          "iteration": 1,
+          "status": "ok",
+          "elapsed_ns": 8124600
+        },
+        {
+          "block": 1,
+          "variant": "baseline",
+          "iteration": 2,
+          "status": "ok",
+          "elapsed_ns": 7947900
+        },
+        {
+          "block": 1,
+          "variant": "baseline",
+          "iteration": 3,
+          "status": "ok",
+          "elapsed_ns": 8040500
+        },
+        {
+          "block": 1,
+          "variant": "baseline",
+          "iteration": 4,
+          "status": "ok",
+          "elapsed_ns": 8156900
+        },
+        {
+          "block": 1,
+          "variant": "baseline",
+          "iteration": 5,
+          "status": "ok",
+          "elapsed_ns": 7837300
+        },
+        {
+          "block": 1,
+          "variant": "baseline",
+          "iteration": 6,
+          "status": "ok",
+          "elapsed_ns": 7531400
+        },
+        {
+          "block": 1,
+          "variant": "baseline",
+          "iteration": 7,
+          "status": "ok",
+          "elapsed_ns": 7474700
+        },
+        {
+          "block": 1,
+          "variant": "baseline",
+          "iteration": 8,
+          "status": "ok",
+          "elapsed_ns": 7620500
+        },
+        {
+          "block": 1,
+          "variant": "baseline",
+          "iteration": 9,
+          "status": "ok",
+          "elapsed_ns": 7691000
+        },
+        {
+          "block": 1,
+          "variant": "baseline",
+          "iteration": 10,
+          "status": "ok",
+          "elapsed_ns": 7650900
+        },
+        {
+          "block": 2,
+          "variant": "optimized",
+          "iteration": 1,
+          "status": "ok",
+          "elapsed_ns": 634300
+        },
+        {
+          "block": 2,
+          "variant": "optimized",
+          "iteration": 2,
+          "status": "ok",
+          "elapsed_ns": 617100
+        },
+        {
+          "block": 2,
+          "variant": "optimized",
+          "iteration": 3,
+          "status": "ok",
+          "elapsed_ns": 603800
+        },
+        {
+          "block": 2,
+          "variant": "optimized",
+          "iteration": 4,
+          "status": "ok",
+          "elapsed_ns": 581600
+        },
+        {
+          "block": 2,
+          "variant": "optimized",
+          "iteration": 5,
+          "status": "ok",
+          "elapsed_ns": 588600
+        },
+        {
+          "block": 2,
+          "variant": "optimized",
+          "iteration": 6,
+          "status": "ok",
+          "elapsed_ns": 602700
+        },
+        {
+          "block": 2,
+          "variant": "optimized",
+          "iteration": 7,
+          "status": "ok",
+          "elapsed_ns": 686300
+        },
+        {
+          "block": 2,
+          "variant": "optimized",
+          "iteration": 8,
+          "status": "ok",
+          "elapsed_ns": 743800
+        },
+        {
+          "block": 2,
+          "variant": "optimized",
+          "iteration": 9,
+          "status": "ok",
+          "elapsed_ns": 766000
+        },
+        {
+          "block": 2,
+          "variant": "optimized",
+          "iteration": 10,
+          "status": "ok",
+          "elapsed_ns": 726700
+        },
+        {
+          "block": 3,
+          "variant": "optimized",
+          "iteration": 1,
+          "status": "ok",
+          "elapsed_ns": 595400
+        },
+        {
+          "block": 3,
+          "variant": "optimized",
+          "iteration": 2,
+          "status": "ok",
+          "elapsed_ns": 567400
+        },
+        {
+          "block": 3,
+          "variant": "optimized",
+          "iteration": 3,
+          "status": "ok",
+          "elapsed_ns": 548900
+        },
+        {
+          "block": 3,
+          "variant": "optimized",
+          "iteration": 4,
+          "status": "ok",
+          "elapsed_ns": 519500
+        },
+        {
+          "block": 3,
+          "variant": "optimized",
+          "iteration": 5,
+          "status": "ok",
+          "elapsed_ns": 524900
+        },
+        {
+          "block": 3,
+          "variant": "optimized",
+          "iteration": 6,
+          "status": "ok",
+          "elapsed_ns": 529200
+        },
+        {
+          "block": 3,
+          "variant": "optimized",
+          "iteration": 7,
+          "status": "ok",
+          "elapsed_ns": 530200
+        },
+        {
+          "block": 3,
+          "variant": "optimized",
+          "iteration": 8,
+          "status": "ok",
+          "elapsed_ns": 585600
+        },
+        {
+          "block": 3,
+          "variant": "optimized",
+          "iteration": 9,
+          "status": "ok",
+          "elapsed_ns": 622500
+        },
+        {
+          "block": 3,
+          "variant": "optimized",
+          "iteration": 10,
+          "status": "ok",
+          "elapsed_ns": 611200
+        },
+        {
+          "block": 4,
+          "variant": "baseline",
+          "iteration": 1,
+          "status": "ok",
+          "elapsed_ns": 7860900
+        },
+        {
+          "block": 4,
+          "variant": "baseline",
+          "iteration": 2,
+          "status": "ok",
+          "elapsed_ns": 7502600
+        },
+        {
+          "block": 4,
+          "variant": "baseline",
+          "iteration": 3,
+          "status": "ok",
+          "elapsed_ns": 8008300
+        },
+        {
+          "block": 4,
+          "variant": "baseline",
+          "iteration": 4,
+          "status": "ok",
+          "elapsed_ns": 8809800
+        },
+        {
+          "block": 4,
+          "variant": "baseline",
+          "iteration": 5,
+          "status": "ok",
+          "elapsed_ns": 8642800
+        },
+        {
+          "block": 4,
+          "variant": "baseline",
+          "iteration": 6,
+          "status": "ok",
+          "elapsed_ns": 8418100
+        },
+        {
+          "block": 4,
+          "variant": "baseline",
+          "iteration": 7,
+          "status": "ok",
+          "elapsed_ns": 8412700
+        },
+        {
+          "block": 4,
+          "variant": "baseline",
+          "iteration": 8,
+          "status": "ok",
+          "elapsed_ns": 8102500
+        },
+        {
+          "block": 4,
+          "variant": "baseline",
+          "iteration": 9,
+          "status": "ok",
+          "elapsed_ns": 9050400
+        },
+        {
+          "block": 4,
+          "variant": "baseline",
+          "iteration": 10,
+          "status": "ok",
+          "elapsed_ns": 8767600
+        },
+        {
+          "block": 5,
+          "variant": "optimized",
+          "iteration": 1,
+          "status": "ok",
+          "elapsed_ns": 684400
+        },
+        {
+          "block": 5,
+          "variant": "optimized",
+          "iteration": 2,
+          "status": "ok",
+          "elapsed_ns": 708800
+        },
+        {
+          "block": 5,
+          "variant": "optimized",
+          "iteration": 3,
+          "status": "ok",
+          "elapsed_ns": 620200
+        },
+        {
+          "block": 5,
+          "variant": "optimized",
+          "iteration": 4,
+          "status": "ok",
+          "elapsed_ns": 630200
+        },
+        {
+          "block": 5,
+          "variant": "optimized",
+          "iteration": 5,
+          "status": "ok",
+          "elapsed_ns": 629200
+        },
+        {
+          "block": 5,
+          "variant": "optimized",
+          "iteration": 6,
+          "status": "ok",
+          "elapsed_ns": 622900
+        },
+        {
+          "block": 5,
+          "variant": "optimized",
+          "iteration": 7,
+          "status": "ok",
+          "elapsed_ns": 640100
+        },
+        {
+          "block": 5,
+          "variant": "optimized",
+          "iteration": 8,
+          "status": "ok",
+          "elapsed_ns": 617900
+        },
+        {
+          "block": 5,
+          "variant": "optimized",
+          "iteration": 9,
+          "status": "ok",
+          "elapsed_ns": 823500
+        },
+        {
+          "block": 5,
+          "variant": "optimized",
+          "iteration": 10,
+          "status": "ok",
+          "elapsed_ns": 665300
+        },
+        {
+          "block": 6,
+          "variant": "baseline",
+          "iteration": 1,
+          "status": "ok",
+          "elapsed_ns": 8425100
+        },
+        {
+          "block": 6,
+          "variant": "baseline",
+          "iteration": 2,
+          "status": "ok",
+          "elapsed_ns": 8877600
+        },
+        {
+          "block": 6,
+          "variant": "baseline",
+          "iteration": 3,
+          "status": "ok",
+          "elapsed_ns": 9070300
+        },
+        {
+          "block": 6,
+          "variant": "baseline",
+          "iteration": 4,
+          "status": "ok",
+          "elapsed_ns": 8786400
+        },
+        {
+          "block": 6,
+          "variant": "baseline",
+          "iteration": 5,
+          "status": "ok",
+          "elapsed_ns": 9910100
+        },
+        {
+          "block": 6,
+          "variant": "baseline",
+          "iteration": 6,
+          "status": "ok",
+          "elapsed_ns": 8958400
+        },
+        {
+          "block": 6,
+          "variant": "baseline",
+          "iteration": 7,
+          "status": "ok",
+          "elapsed_ns": 9350700
+        },
+        {
+          "block": 6,
+          "variant": "baseline",
+          "iteration": 8,
+          "status": "ok",
+          "elapsed_ns": 7905700
+        },
+        {
+          "block": 6,
+          "variant": "baseline",
+          "iteration": 9,
+          "status": "ok",
+          "elapsed_ns": 9123200
+        },
+        {
+          "block": 6,
+          "variant": "baseline",
+          "iteration": 10,
+          "status": "ok",
+          "elapsed_ns": 8822700
+        },
+        {
+          "block": 7,
+          "variant": "baseline",
+          "iteration": 1,
+          "status": "ok",
+          "elapsed_ns": 9520500
+        },
+        {
+          "block": 7,
+          "variant": "baseline",
+          "iteration": 2,
+          "status": "ok",
+          "elapsed_ns": 9050300
+        },
+        {
+          "block": 7,
+          "variant": "baseline",
+          "iteration": 3,
+          "status": "ok",
+          "elapsed_ns": 8744000
+        },
+        {
+          "block": 7,
+          "variant": "baseline",
+          "iteration": 4,
+          "status": "ok",
+          "elapsed_ns": 9510400
+        },
+        {
+          "block": 7,
+          "variant": "baseline",
+          "iteration": 5,
+          "status": "ok",
+          "elapsed_ns": 8739700
+        },
+        {
+          "block": 7,
+          "variant": "baseline",
+          "iteration": 6,
+          "status": "ok",
+          "elapsed_ns": 9070800
+        },
+        {
+          "block": 7,
+          "variant": "baseline",
+          "iteration": 7,
+          "status": "ok",
+          "elapsed_ns": 9144200
+        },
+        {
+          "block": 7,
+          "variant": "baseline",
+          "iteration": 8,
+          "status": "ok",
+          "elapsed_ns": 8659500
+        },
+        {
+          "block": 7,
+          "variant": "baseline",
+          "iteration": 9,
+          "status": "ok",
+          "elapsed_ns": 8690500
+        },
+        {
+          "block": 7,
+          "variant": "baseline",
+          "iteration": 10,
+          "status": "ok",
+          "elapsed_ns": 8911200
+        },
+        {
+          "block": 8,
+          "variant": "optimized",
+          "iteration": 1,
+          "status": "ok",
+          "elapsed_ns": 695500
+        },
+        {
+          "block": 8,
+          "variant": "optimized",
+          "iteration": 2,
+          "status": "ok",
+          "elapsed_ns": 679200
+        },
+        {
+          "block": 8,
+          "variant": "optimized",
+          "iteration": 3,
+          "status": "ok",
+          "elapsed_ns": 731100
+        },
+        {
+          "block": 8,
+          "variant": "optimized",
+          "iteration": 4,
+          "status": "ok",
+          "elapsed_ns": 709500
+        },
+        {
+          "block": 8,
+          "variant": "optimized",
+          "iteration": 5,
+          "status": "ok",
+          "elapsed_ns": 888000
+        },
+        {
+          "block": 8,
+          "variant": "optimized",
+          "iteration": 6,
+          "status": "ok",
+          "elapsed_ns": 934100
+        },
+        {
+          "block": 8,
+          "variant": "optimized",
+          "iteration": 7,
+          "status": "ok",
+          "elapsed_ns": 778100
+        },
+        {
+          "block": 8,
+          "variant": "optimized",
+          "iteration": 8,
+          "status": "ok",
+          "elapsed_ns": 683600
+        },
+        {
+          "block": 8,
+          "variant": "optimized",
+          "iteration": 9,
+          "status": "ok",
+          "elapsed_ns": 687100
+        },
+        {
+          "block": 8,
+          "variant": "optimized",
+          "iteration": 10,
+          "status": "ok",
+          "elapsed_ns": 722000
+        }
+      ],
+      "plan_comparison": {
+        "structure_changed": true,
+        "observed_indexes": {
+          "baseline": [],
+          "optimized": [
+            "orders_account_recent_idx"
+          ],
+          "added": [
+            "orders_account_recent_idx"
+          ],
+          "removed": []
+        },
+        "executed_index_nodes": {
+          "baseline": [],
+          "optimized": [
+            "orders_account_recent_idx"
+          ],
+          "added": [
+            "orders_account_recent_idx"
+          ],
+          "removed": []
+        },
+        "node_changes": [
+          {
+            "node": {
+              "node_type": "Index Scan",
+              "relation_name": "orders",
+              "index_name": "orders_account_recent_idx",
+              "parent_relationship": "Outer",
+              "subplan_name": null,
+              "join_type": null,
+              "strategy": null,
+              "partial_mode": null
+            },
+            "baseline_count": 0,
+            "optimized_count": 1
+          },
+          {
+            "node": {
+              "node_type": "Seq Scan",
+              "relation_name": "orders",
+              "index_name": null,
+              "parent_relationship": "Outer",
+              "subplan_name": null,
+              "join_type": null,
+              "strategy": null,
+              "partial_mode": null
+            },
+            "baseline_count": 1,
+            "optimized_count": 0
+          },
+          {
+            "node": {
+              "node_type": "Sort",
+              "relation_name": null,
+              "index_name": null,
+              "parent_relationship": "Outer",
+              "subplan_name": null,
+              "join_type": null,
+              "strategy": null,
+              "partial_mode": null
+            },
+            "baseline_count": 1,
+            "optimized_count": 0
+          }
+        ],
+        "edge_changes": [
+          {
+            "parent": {
+              "node_type": "Limit",
+              "relation_name": null,
+              "index_name": null,
+              "parent_relationship": null,
+              "subplan_name": null,
+              "join_type": null,
+              "strategy": null,
+              "partial_mode": null
+            },
+            "child": {
+              "node_type": "Index Scan",
+              "relation_name": "orders",
+              "index_name": "orders_account_recent_idx",
+              "parent_relationship": "Outer",
+              "subplan_name": null,
+              "join_type": null,
+              "strategy": null,
+              "partial_mode": null
+            },
+            "baseline_count": 0,
+            "optimized_count": 1
+          },
+          {
+            "parent": {
+              "node_type": "Limit",
+              "relation_name": null,
+              "index_name": null,
+              "parent_relationship": null,
+              "subplan_name": null,
+              "join_type": null,
+              "strategy": null,
+              "partial_mode": null
+            },
+            "child": {
+              "node_type": "Sort",
+              "relation_name": null,
+              "index_name": null,
+              "parent_relationship": "Outer",
+              "subplan_name": null,
+              "join_type": null,
+              "strategy": null,
+              "partial_mode": null
+            },
+            "baseline_count": 1,
+            "optimized_count": 0
+          },
+          {
+            "parent": {
+              "node_type": "Sort",
+              "relation_name": null,
+              "index_name": null,
+              "parent_relationship": "Outer",
+              "subplan_name": null,
+              "join_type": null,
+              "strategy": null,
+              "partial_mode": null
+            },
+            "child": {
+              "node_type": "Seq Scan",
+              "relation_name": "orders",
+              "index_name": null,
+              "parent_relationship": "Outer",
+              "subplan_name": null,
+              "join_type": null,
+              "strategy": null,
+              "partial_mode": null
+            },
+            "baseline_count": 1,
+            "optimized_count": 0
+          }
+        ],
+        "root_metric_deltas": {
+          "estimated_total_cost": -2272.95,
+          "planning_ms": -0.008,
+          "execution_ms": -7,
+          "buffers_inclusive": {
+            "Shared Hit Blocks": -1012,
+            "Shared Read Blocks": 0,
+            "Shared Dirtied Blocks": 0,
+            "Shared Written Blocks": 0,
+            "Local Hit Blocks": 0,
+            "Local Read Blocks": 0,
+            "Local Dirtied Blocks": 0,
+            "Local Written Blocks": 0,
+            "Temp Read Blocks": 0,
+            "Temp Written Blocks": 0
+          }
+        }
+      },
+      "explain": {
+        "baseline": {
+          "raw": {
+            "file": "recent-orders-baseline.plan.json",
+            "bytes": 3601,
+            "sha256": "e208bb84bc12e1e1feafe1c2882ae0c0befe9a4de2a340dd117f435f3b4cddc4"
+          },
+          "normalized": {
+            "plan": {
+              "node_type": "Limit",
+              "relation_name": null,
+              "index_name": null,
+              "parent_relationship": null,
+              "subplan_name": null,
+              "join_type": null,
+              "strategy": null,
+              "partial_mode": null,
+              "estimated_startup_cost": 2360.67,
+              "estimated_total_cost": 2360.75,
+              "estimated_rows_per_loop": 30,
+              "actual_rows_per_loop": 30,
+              "actual_startup_ms_per_loop": 7.015,
+              "actual_total_ms_per_loop": 7.019,
+              "actual_loops": 1,
+              "approximate_actual_rows_all_loops": 30,
+              "rows_filtered_per_loop": null,
+              "cardinality": {
+                "state": "comparable",
+                "actual_over_estimated_ratio": 1.0
+              },
+              "buffers_inclusive": {
+                "Shared Hit Blocks": 1051,
+                "Shared Read Blocks": 0,
+                "Shared Dirtied Blocks": 0,
+                "Shared Written Blocks": 0,
+                "Local Hit Blocks": 0,
+                "Local Read Blocks": 0,
+                "Local Dirtied Blocks": 0,
+                "Local Written Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              "condition_fields": [],
+              "sort_key_count": 0,
+              "group_key_count": 0,
+              "sort_method": null,
+              "sort_space_type": null,
+              "parallel_aware": false,
+              "workers_planned": null,
+              "workers_launched": null,
+              "workers": [],
+              "children": [
+                {
+                  "node_type": "Sort",
+                  "relation_name": null,
+                  "index_name": null,
+                  "parent_relationship": "Outer",
+                  "subplan_name": null,
+                  "join_type": null,
+                  "strategy": null,
+                  "partial_mode": null,
+                  "estimated_startup_cost": 2360.65,
+                  "estimated_total_cost": 2365.36,
+                  "estimated_rows_per_loop": 1887,
+                  "actual_rows_per_loop": 40,
+                  "actual_startup_ms_per_loop": 7.013,
+                  "actual_total_ms_per_loop": 7.016,
+                  "actual_loops": 1,
+                  "approximate_actual_rows_all_loops": 40,
+                  "rows_filtered_per_loop": null,
+                  "cardinality": {
+                    "state": "comparable",
+                    "actual_over_estimated_ratio": 0.021197668256491786
+                  },
+                  "buffers_inclusive": {
+                    "Shared Hit Blocks": 1051,
+                    "Shared Read Blocks": 0,
+                    "Shared Dirtied Blocks": 0,
+                    "Shared Written Blocks": 0,
+                    "Local Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Dirtied Blocks": 0,
+                    "Local Written Blocks": 0,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  "condition_fields": [],
+                  "sort_key_count": 2,
+                  "group_key_count": 0,
+                  "sort_method": "top-N heapsort",
+                  "sort_space_type": "Memory",
+                  "parallel_aware": false,
+                  "workers_planned": null,
+                  "workers_launched": null,
+                  "workers": [],
+                  "children": [
+                    {
+                      "node_type": "Seq Scan",
+                      "relation_name": "orders",
+                      "index_name": null,
+                      "parent_relationship": "Outer",
+                      "subplan_name": null,
+                      "join_type": null,
+                      "strategy": null,
+                      "partial_mode": null,
+                      "estimated_startup_cost": 0,
+                      "estimated_total_cost": 2301,
+                      "estimated_rows_per_loop": 1887,
+                      "actual_rows_per_loop": 1875,
+                      "actual_startup_ms_per_loop": 0.013,
+                      "actual_total_ms_per_loop": 6.741,
+                      "actual_loops": 1,
+                      "approximate_actual_rows_all_loops": 1875,
+                      "rows_filtered_per_loop": 98125,
+                      "cardinality": {
+                        "state": "comparable",
+                        "actual_over_estimated_ratio": 0.9936406995230525
+                      },
+                      "buffers_inclusive": {
+                        "Shared Hit Blocks": 1051,
+                        "Shared Read Blocks": 0,
+                        "Shared Dirtied Blocks": 0,
+                        "Shared Written Blocks": 0,
+                        "Local Hit Blocks": 0,
+                        "Local Read Blocks": 0,
+                        "Local Dirtied Blocks": 0,
+                        "Local Written Blocks": 0,
+                        "Temp Read Blocks": 0,
+                        "Temp Written Blocks": 0
+                      },
+                      "condition_fields": [
+                        "Filter"
+                      ],
+                      "sort_key_count": 0,
+                      "group_key_count": 0,
+                      "sort_method": null,
+                      "sort_space_type": null,
+                      "parallel_aware": false,
+                      "workers_planned": null,
+                      "workers_launched": null,
+                      "workers": [],
+                      "children": []
+                    }
+                  ]
+                }
+              ]
+            },
+            "planning_ms": 0.08,
+            "execution_ms": 7.034,
+            "planning_buffers": {
+              "Shared Hit Blocks": 0,
+              "Shared Read Blocks": 0,
+              "Shared Dirtied Blocks": 0,
+              "Shared Written Blocks": 0,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Dirtied Blocks": 0,
+              "Local Written Blocks": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0
+            },
+            "diagnostics": [
+              {
+                "path": "root.0",
+                "code": "cardinality_gap",
+                "suggestion": "Review statistics and selectivity. Early termination may affect reported rows."
+              },
+              {
+                "path": "root.0.0",
+                "code": "selective_sequential_scan",
+                "suggestion": "Many reported rows were filtered. Test a targeted index if the workload warrants it."
+              }
+            ]
+          }
+        },
+        "optimized": {
+          "raw": {
+            "file": "recent-orders-optimized.plan.json",
+            "bytes": 2496,
+            "sha256": "f78a4e1356fcf9416efaeebc39052e6406e83df7d3f0bb931d2dd808eb9af04c"
+          },
+          "normalized": {
+            "plan": {
+              "node_type": "Limit",
+              "relation_name": null,
+              "index_name": null,
+              "parent_relationship": null,
+              "subplan_name": null,
+              "join_type": null,
+              "strategy": null,
+              "partial_mode": null,
+              "estimated_startup_cost": 22.26,
+              "estimated_total_cost": 87.8,
+              "estimated_rows_per_loop": 30,
+              "actual_rows_per_loop": 30,
+              "actual_startup_ms_per_loop": 0.013,
+              "actual_total_ms_per_loop": 0.025,
+              "actual_loops": 1,
+              "approximate_actual_rows_all_loops": 30,
+              "rows_filtered_per_loop": null,
+              "cardinality": {
+                "state": "comparable",
+                "actual_over_estimated_ratio": 1.0
+              },
+              "buffers_inclusive": {
+                "Shared Hit Blocks": 39,
+                "Shared Read Blocks": 0,
+                "Shared Dirtied Blocks": 0,
+                "Shared Written Blocks": 0,
+                "Local Hit Blocks": 0,
+                "Local Read Blocks": 0,
+                "Local Dirtied Blocks": 0,
+                "Local Written Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              "condition_fields": [],
+              "sort_key_count": 0,
+              "group_key_count": 0,
+              "sort_method": null,
+              "sort_space_type": null,
+              "parallel_aware": false,
+              "workers_planned": null,
+              "workers_launched": null,
+              "workers": [],
+              "children": [
+                {
+                  "node_type": "Index Scan",
+                  "relation_name": "orders",
+                  "index_name": "orders_account_recent_idx",
+                  "parent_relationship": "Outer",
+                  "subplan_name": null,
+                  "join_type": null,
+                  "strategy": null,
+                  "partial_mode": null,
+                  "estimated_startup_cost": 0.42,
+                  "estimated_total_cost": 3976.16,
+                  "estimated_rows_per_loop": 1820,
+                  "actual_rows_per_loop": 40,
+                  "actual_startup_ms_per_loop": 0.008,
+                  "actual_total_ms_per_loop": 0.022,
+                  "actual_loops": 1,
+                  "approximate_actual_rows_all_loops": 40,
+                  "rows_filtered_per_loop": null,
+                  "cardinality": {
+                    "state": "comparable",
+                    "actual_over_estimated_ratio": 0.02197802197802198
+                  },
+                  "buffers_inclusive": {
+                    "Shared Hit Blocks": 39,
+                    "Shared Read Blocks": 0,
+                    "Shared Dirtied Blocks": 0,
+                    "Shared Written Blocks": 0,
+                    "Local Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Dirtied Blocks": 0,
+                    "Local Written Blocks": 0,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  "condition_fields": [
+                    "Index Cond"
+                  ],
+                  "sort_key_count": 0,
+                  "group_key_count": 0,
+                  "sort_method": null,
+                  "sort_space_type": null,
+                  "parallel_aware": false,
+                  "workers_planned": null,
+                  "workers_launched": null,
+                  "workers": [],
+                  "children": []
+                }
+              ]
+            },
+            "planning_ms": 0.072,
+            "execution_ms": 0.034,
+            "planning_buffers": {
+              "Shared Hit Blocks": 0,
+              "Shared Read Blocks": 0,
+              "Shared Dirtied Blocks": 0,
+              "Shared Written Blocks": 0,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Dirtied Blocks": 0,
+              "Local Written Blocks": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0
+            },
+            "diagnostics": [
+              {
+                "path": "root.0",
+                "code": "cardinality_gap",
+                "suggestion": "Review statistics and selectivity. Early termination may affect reported rows."
+              }
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "finished_at_utc": "2026-12-09T16:55:08.389151+00:00",
+  "unattempted_workloads": []
+}

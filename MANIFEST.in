@@ -1,0 +1,2 @@
+include requirements-build.txt
+recursive-include tests *.py *.json
